@@ -1,0 +1,3674 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arridex — Lunch Reservation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Public+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      /* ── Brand tokens ── */
+      :root {
+        --bk: #0a0a0a; /* near-black surfaces */
+        --wh: #ffffff;
+        --cop: #9e4018; /* Raw Copper — accent only */
+        --cop-h: #7e3614; /* hover on light */
+        --cop-bh: #b85224; /* hover on dark */
+        --cop-sf: #efe9e5; /* surface / tag fills */
+        --t9: #141517; /* primary text */
+        --t8: #2b2d31; /* dark panels */
+        --t6: #5c6069; /* body / icons */
+        --t3: #a1a5b0; /* dividers */
+        --t1: #eaecef; /* row fills */
+        --t05: #f5f6f8; /* app canvas */
+        --wh-soft: #fafbfc;
+        --rule: rgba(0, 0, 0, 0.08);
+        --rulew: rgba(255, 255, 255, 0.08);
+        --dis: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+        --bd: "Public Sans", system-ui, sans-serif;
+        --r-sm: 4px;
+        --r-md: 6px;
+        --r-lg: 8px;
+        --r-xl: 14px;
+        --sh: 0 2px 12px rgba(0, 0, 0, 0.1);
+        --t: 0.16s ease;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        font-family: var(--bd);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--t9);
+        background: var(--t05);
+      }
+      .app-shell {
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* ── Sidebar ── */
+      .sidebar {
+        width: 232px;
+        flex-shrink: 0;
+        background: linear-gradient(
+          160deg,
+          #0e0e10 0%,
+          #1a1a1e 55%,
+          #1f1a18 100%
+        );
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 20;
+        transition: transform var(--t);
+      }
+      .sidebar-brand {
+        padding: 20px 18px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid var(--rulew);
+        padding-bottom: 14px;
+      }
+      .brand-mark {
+        flex-shrink: 0;
+      }
+      .brand-text {
+        font-family: var(--dis);
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        color: #fff;
+      }
+      .brand-sub {
+        color: rgba(255, 255, 255, 0.28);
+        font-family: var(--bd);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-top: 1px;
+      }
+      .cop-bar {
+        height: 3px;
+        background: var(--cop);
+        flex-shrink: 0;
+      }
+
+      .sidebar-user {
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--rulew);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .user-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--dis);
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+        letter-spacing: 0.04em;
+      }
+      .user-info p {
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .user-info span {
+        color: rgba(255, 255, 255, 0.35);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      nav.sidebar-nav {
+        flex: 1;
+        padding: 8px 0;
+        overflow-y: auto;
+      }
+      .nav-sec {
+        padding: 12px 18px 4px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.22);
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 18px;
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border-left: 2px solid transparent;
+        transition: all var(--t);
+        text-decoration: none;
+      }
+      .nav-item i {
+        font-size: 14px;
+        width: 16px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.75);
+      }
+      .nav-item.active {
+        color: #fff;
+        border-left-color: var(--cop);
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .nav-label {
+        flex: 1;
+      }
+      .nav-badge {
+        background: var(--cop);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 1px 5px;
+        border-radius: 2px;
+        letter-spacing: 0.04em;
+      }
+      .admin-only-nav {
+        display: none;
+      }
+      .admin-only-nav.visible {
+        display: block;
+      }
+
+      .sidebar-footer {
+        padding: 12px 18px;
+        border-top: 1px solid var(--rulew);
+      }
+      .admin-toggle-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .admin-toggle-lbl {
+        color: rgba(255, 255, 255, 0.35);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .admin-toggle-lbl i {
+        font-size: 12px;
+      }
+      .toggle {
+        position: relative;
+        width: 34px;
+        height: 18px;
+        cursor: pointer;
+      }
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+      .toggle-track {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 9px;
+        transition: background var(--t);
+      }
+      .toggle input:checked ~ .toggle-track {
+        background: var(--cop);
+      }
+      .toggle-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform var(--t);
+      }
+      .toggle input:checked ~ .toggle-thumb {
+        transform: translateX(16px);
+      }
+
+      /* ── Main ── */
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .topbar {
+        height: 50px;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--wh);
+        border-bottom: 1px solid var(--rule);
+        flex-shrink: 0;
+        gap: 12px;
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--t6);
+        font-size: 18px;
+        padding: 4px;
+      }
+      .topbar-title {
+        font-family: var(--dis);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--t9);
+        letter-spacing: 0.02em;
+      }
+      .topbar-right {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .search-field {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--t05);
+        border: 1px solid var(--t1);
+        border-radius: var(--r-md);
+        padding: 5px 11px;
+        width: 200px;
+        transition: border-color var(--t);
+      }
+      .search-field:focus-within {
+        border-color: var(--t3);
+      }
+      .search-field i {
+        color: var(--t3);
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+      .search-field input {
+        border: none;
+        background: none;
+        font-size: 13px;
+        color: var(--t9);
+        width: 100%;
+        outline: none;
+        font-family: var(--bd);
+      }
+      .search-field input::placeholder {
+        color: var(--t3);
+      }
+
+      /* ── Buttons ── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: var(--r-md);
+        border: 1px solid var(--t1);
+        background: var(--wh);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        color: var(--t9);
+        transition: all var(--t);
+        font-family: var(--bd);
+        text-decoration: none;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--t05);
+        border-color: var(--t3);
+      }
+      .btn:focus-visible {
+        outline: 2px solid var(--cop);
+        outline-offset: 2px;
+      }
+      .btn-primary {
+        background: linear-gradient(120deg, #0e0e10 0%, #1f1a18 100%);
+        color: #fff;
+        border-color: #0e0e10;
+      }
+      .btn-primary:hover {
+        background: linear-gradient(120deg, #1a1a1e 0%, #2a221d 100%);
+        border-color: #1a1a1e;
+      }
+      .btn-copper {
+        background: var(--cop);
+        color: #fff;
+        border-color: var(--cop);
+      }
+      .btn-copper:hover {
+        background: var(--cop-h);
+        border-color: var(--cop-h);
+      }
+      .btn-danger {
+        background: rgba(180, 30, 30, 0.07);
+        color: #991b1b;
+        border-color: rgba(180, 30, 30, 0.2);
+      }
+      .btn-danger:hover {
+        background: rgba(180, 30, 30, 0.12);
+      }
+      .btn-ghost {
+        background: none;
+        border-color: transparent;
+        color: var(--t6);
+      }
+      .btn-ghost:hover {
+        background: var(--t05);
+        border-color: var(--t1);
+      }
+      .btn-sm {
+        padding: 4px 10px;
+        font-size: 11px;
+      }
+      .btn-icon {
+        padding: 5px;
+        border-radius: var(--r-sm);
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      /* ── Page ── */
+      .page-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+      }
+      .view {
+        display: none;
+      }
+      .view.active {
+        display: block;
+      }
+
+      /* ── Welcome strip ── */
+      .welcome-strip {
+        background: linear-gradient(
+          130deg,
+          #0e0e10 0%,
+          #1c1916 60%,
+          #241a12 100%
+        );
+        border-radius: var(--r-lg);
+        padding: 20px 24px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: relative;
+        overflow: hidden;
+      }
+      .welcome-strip::before {
+        content: "";
+        position: absolute;
+        right: -20px;
+        top: -20px;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: rgba(158, 64, 24, 0.08);
+        pointer-events: none;
+      }
+      .welcome-text h2 {
+        font-family: var(--dis);
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.1;
+        margin-bottom: 4px;
+      }
+      .welcome-text p {
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 12px;
+        font-weight: 400;
+      }
+      .today-chip {
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.7);
+        padding: 5px 13px;
+        border-radius: 2px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .cop-rule-inline {
+        width: 32px;
+        height: 2px;
+        background: var(--cop);
+        margin-bottom: 10px;
+      }
+
+      /* ── Filter bar ── */
+      .filter-bar {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .chip {
+        padding: 4px 12px;
+        border-radius: 2px;
+        border: 1px solid var(--t1);
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--t6);
+        background: var(--wh);
+        transition: all var(--t);
+        white-space: nowrap;
+        letter-spacing: 0.04em;
+        font-family: var(--bd);
+      }
+      .chip:hover {
+        border-color: var(--t3);
+        color: var(--t9);
+      }
+      .chip.active {
+        background: var(--t9);
+        color: #fff;
+        border-color: var(--t9);
+      }
+      .chip-group {
+        display: flex;
+      }
+      .chip-group .chip {
+        border-radius: 0;
+        border-left: none;
+      }
+      .chip-group .chip:first-child {
+        border-radius: 2px 0 0 2px;
+        border-left: 1px solid var(--t1);
+      }
+      .chip-group .chip:last-child {
+        border-radius: 0 2px 2px 0;
+      }
+
+      /* ── Menu grid ── */
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 12px;
+      }
+      .menu-card {
+        background: var(--wh);
+        border: 1px solid var(--rule);
+        border-radius: var(--r-lg);
+        overflow: hidden;
+        cursor: pointer;
+        transition: all var(--t);
+      }
+      .menu-card:hover {
+        border-color: var(--t3);
+        box-shadow: var(--sh);
+        transform: translateY(-1px);
+      }
+      .menu-card:focus-visible {
+        outline: 2px solid var(--cop);
+        outline-offset: 2px;
+      }
+      .menu-card.is-booked {
+        border-color: var(--cop);
+        border-top-width: 2px;
+      }
+      .menu-card.is-full {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      .menu-card.is-today {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      .card-thumb {
+        height: 88px;
+        background: var(--t05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        position: relative;
+      }
+      .card-day-tag {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        padding: 2px 7px;
+        border-radius: 2px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-family: var(--bd);
+      }
+      .tag-wed {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .tag-thu {
+        background: #ede9fe;
+        color: #5b21b6;
+      }
+      .tag-fri {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .tag-tue {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .tag-mon {
+        background: var(--t1);
+        color: var(--t6);
+      }
+      .card-booked-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: var(--cop);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 2px;
+        display: none;
+        letter-spacing: 0.06em;
+      }
+      .is-booked .card-booked-badge {
+        display: block;
+      }
+      .card-closed-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--t6);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .card-body {
+        padding: 10px 12px;
+      }
+      .card-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--t9);
+        margin-bottom: 5px;
+        line-height: 1.3;
+      }
+      .card-meta {
+        font-size: 11px;
+        color: var(--t6);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .card-meta span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .card-meta i {
+        font-size: 11px;
+        color: var(--t3);
+      }
+      .card-footer {
+        padding: 8px 12px;
+        border-top: 1px solid var(--rule);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .seat-bar {
+        flex: 1;
+        height: 3px;
+        background: var(--t1);
+        overflow: hidden;
+      }
+      .seat-fill {
+        height: 100%;
+        background: var(--t9);
+        transition: width 0.4s;
+      }
+      .seat-fill.low {
+        background: var(--cop);
+      }
+      .seat-fill.critical {
+        background: #991b1b;
+      }
+      .seat-count {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--t6);
+        white-space: nowrap;
+        letter-spacing: 0.04em;
+      }
+      .seat-count.zero {
+        color: #991b1b;
+      }
+      .seat-count.closed {
+        color: var(--t3);
+      }
+
+      /* ── My Bookings ── */
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .section-title {
+        font-family: var(--dis);
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--t9);
+        letter-spacing: 0.02em;
+      }
+      .section-sub {
+        font-size: 12px;
+        color: var(--t6);
+        margin-top: 2px;
+      }
+
+      .booking-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .booking-item {
+        background: var(--wh);
+        border: 1px solid var(--rule);
+        border-radius: var(--r-lg);
+        padding: 14px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .booking-item.is-cop {
+        border-left: 3px solid var(--cop);
+      }
+      .booking-emoji {
+        width: 38px;
+        height: 38px;
+        background: var(--cop-sf);
+        border-radius: var(--r-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .booking-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .booking-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--t9);
+        margin-bottom: 4px;
+      }
+      .booking-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 2px;
+      }
+      .meta-chip {
+        background: var(--t05);
+        color: var(--t6);
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 2px;
+        border: 1px solid var(--t1);
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        font-weight: 500;
+      }
+      .meta-chip i {
+        font-size: 10px;
+        color: var(--t3);
+      }
+      .booking-behalf {
+        font-size: 11px;
+        color: var(--t6);
+        margin-top: 3px;
+      }
+      .booking-actions {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+        align-items: flex-start;
+      }
+      .status-badge {
+        font-size: 9px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 2px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+      .status-confirmed {
+        background: rgba(22, 101, 52, 0.1);
+        color: #166534;
+      }
+
+      /* ── Staff bookings ── */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .stat-card {
+        background: var(--wh);
+        border: 1px solid var(--rule);
+        border-radius: var(--r-lg);
+        padding: 12px 14px;
+        border-top: 2px solid var(--t1);
+      }
+      .stat-card.accent {
+        border-top-color: var(--cop);
+      }
+      .stat-label {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--t6);
+        margin-bottom: 4px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .stat-value {
+        font-family: var(--dis);
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--t9);
+      }
+      .stat-sub {
+        font-size: 11px;
+        color: var(--t3);
+        margin-top: 2px;
+      }
+
+      .filter-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .filter-select {
+        padding: 5px 10px;
+        border: 1px solid var(--t1);
+        border-radius: var(--r-md);
+        background: var(--wh);
+        font-size: 12px;
+        color: var(--t9);
+        font-family: var(--bd);
+        cursor: pointer;
+        outline: none;
+      }
+      .filter-select:focus {
+        border-color: var(--t3);
+      }
+      .record-info {
+        font-size: 11px;
+        color: var(--t6);
+        margin-bottom: 8px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+
+      .table-wrap {
+        border: 1px solid var(--rule);
+        border-radius: var(--r-lg);
+        overflow: hidden;
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 520px;
+      }
+      thead th {
+        background: linear-gradient(90deg, #0e0e10 0%, #1c1916 100%);
+        padding: 9px 12px;
+        text-align: left;
+        font-size: 9px;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.5);
+        border-bottom: none;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      thead th:hover {
+        color: #fff;
+      }
+      thead th.sorted {
+        color: var(--cop-bh);
+      }
+      tbody td {
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--rule);
+        font-size: 12px;
+        color: var(--t9);
+        vertical-align: middle;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover td {
+        background: var(--t05);
+      }
+      .behalf-badge {
+        font-size: 9px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 2px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .behalf-self {
+        background: var(--t1);
+        color: var(--t6);
+      }
+      .behalf-other {
+        background: var(--cop-sf);
+        color: var(--cop);
+      }
+
+      /* ── Create Menu ── */
+      .create-wrap {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .form-card {
+        background: var(--wh);
+        border: 1px solid var(--rule);
+        border-radius: var(--r-lg);
+        padding: 18px;
+      }
+      .form-card-title {
+        font-family: var(--dis);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--t9);
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--rule);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .form-card-title i {
+        color: var(--cop);
+      }
+      .form-group {
+        margin-bottom: 11px;
+      }
+      .form-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--t6);
+        margin-bottom: 4px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .req {
+        color: var(--cop);
+        margin-left: 2px;
+      }
+      .form-input,
+      .form-select {
+        width: 100%;
+        padding: 7px 10px;
+        border: 1px solid var(--t1);
+        border-radius: var(--r-md);
+        background: var(--wh);
+        font-size: 13px;
+        color: var(--t9);
+        font-family: var(--bd);
+        outline: none;
+        transition: border-color var(--t);
+      }
+      .form-input:focus,
+      .form-select:focus {
+        border-color: var(--t8);
+        box-shadow: 0 0 0 2px rgba(20, 21, 23, 0.06);
+      }
+      .form-input::placeholder {
+        color: var(--t3);
+      }
+      .form-input[aria-invalid="true"],
+      .form-select[aria-invalid="true"] {
+        border-color: #991b1b;
+      }
+      .form-error {
+        font-size: 10px;
+        color: #991b1b;
+        margin-top: 3px;
+        display: none;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .form-error.show {
+        display: block;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .form-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--rule);
+        flex-wrap: wrap;
+      }
+      .prefill-box {
+        background: var(--cop-sf);
+        border: 1px solid rgba(158, 64, 24, 0.2);
+        border-radius: var(--r-md);
+        padding: 12px 14px;
+        margin-bottom: 14px;
+      }
+      .prefill-box-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--cop);
+        margin-bottom: 6px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .prefill-box-desc {
+        font-size: 12px;
+        color: var(--t6);
+        margin-bottom: 10px;
+        line-height: 1.55;
+      }
+      .prefill-banner {
+        background: rgba(30, 64, 175, 0.06);
+        border: 1px solid rgba(30, 64, 175, 0.15);
+        border-radius: var(--r-md);
+        padding: 10px 14px;
+        margin-bottom: 12px;
+        display: none;
+        align-items: center;
+        gap: 10px;
+      }
+      .prefill-banner.show {
+        display: flex;
+      }
+      .prefill-banner p {
+        font-size: 12px;
+        color: #1e3a8a;
+        flex: 1;
+        line-height: 1.5;
+      }
+      .prefill-list {
+        max-height: 260px;
+        overflow-y: auto;
+        margin-bottom: 12px;
+        display: none;
+      }
+      .prefill-item {
+        background: var(--wh);
+        border: 1px solid var(--rule);
+        border-radius: var(--r-md);
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: start;
+      }
+      .prefill-item-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--t9);
+      }
+      .prefill-item-meta {
+        font-size: 11px;
+        color: var(--t6);
+        margin-top: 2px;
+      }
+      .prefill-controls {
+        display: flex;
+        gap: 5px;
+        margin-top: 6px;
+        flex-wrap: wrap;
+      }
+      .prefill-controls input,
+      .prefill-controls select {
+        padding: 3px 7px;
+        font-size: 11px;
+        border: 1px solid var(--t1);
+        border-radius: var(--r-sm);
+        background: var(--wh);
+        color: var(--t9);
+        font-family: var(--bd);
+      }
+
+      /* ── Dialogs ── */
+      dialog {
+        border: none;
+        border-radius: var(--r-lg);
+        padding: 0;
+        max-width: 500px;
+        width: calc(100% - 32px);
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+        background: var(--wh);
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+      }
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--rule);
+        background: linear-gradient(110deg, #0e0e10 0%, #1c1916 100%);
+      }
+      .dialog-title {
+        font-family: var(--dis);
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: 0.03em;
+      }
+      .dialog-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 16px;
+        padding: 4px;
+        border-radius: var(--r-sm);
+        transition: color var(--t);
+      }
+      .dialog-close:hover {
+        color: #fff;
+      }
+      .dialog-body {
+        padding: 18px;
+        max-height: 68vh;
+        overflow-y: auto;
+      }
+      .dialog-footer {
+        padding: 12px 18px;
+        border-top: 1px solid var(--rule);
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        background: var(--t05);
+      }
+      /* Copper rule under dialog header */
+      .dialog-cop-rule {
+        height: 2px;
+        background: var(--cop);
+        flex-shrink: 0;
+      }
+
+      /* Booking dialog */
+      .dish-preview {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--t05);
+        border: 1px solid var(--rule);
+        border-radius: var(--r-md);
+        padding: 12px;
+        margin-bottom: 16px;
+      }
+      .dish-emoji {
+        font-size: 32px;
+        flex-shrink: 0;
+      }
+      .dish-name {
+        font-family: var(--dis);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--t9);
+        margin-bottom: 2px;
+        line-height: 1.1;
+      }
+      .dish-sub {
+        font-size: 11px;
+        color: var(--t6);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      .subsection-label {
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--t6);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .subsection-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--rule);
+      }
+
+      .day-checkboxes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .day-check-opt {
+        border: 1px solid var(--t1);
+        border-radius: var(--r-md);
+        padding: 9px 11px;
+        cursor: pointer;
+        transition: all var(--t);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .day-check-opt:has(input:checked) {
+        border-color: var(--t8);
+        background: var(--bk);
+      }
+      .day-check-opt:has(input:checked) .day-check-name {
+        color: #fff;
+      }
+      .day-check-opt:has(input:checked) .day-check-date {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      .day-check-opt input {
+        accent-color: var(--cop);
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+      .day-check-opt.disabled-day {
+        opacity: 0.35;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      .day-check-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--t9);
+      }
+      .day-check-date {
+        font-size: 10px;
+        color: var(--t6);
+        margin-top: 1px;
+      }
+
+      .slot-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .slot-card {
+        border: 1px solid var(--t1);
+        border-radius: var(--r-md);
+        padding: 10px;
+        cursor: pointer;
+        transition: all var(--t);
+        text-align: center;
+        background: var(--wh);
+        font-family: var(--bd);
+        width: 100%;
+      }
+      .slot-card:hover:not([disabled]) {
+        border-color: var(--t3);
+      }
+      .slot-card.selected {
+        border-color: var(--t9);
+        background: var(--t9);
+      }
+      .slot-card.selected .slot-time {
+        color: #fff;
+      }
+      .slot-card.selected .slot-avail {
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .slot-card[disabled] {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .slot-time {
+        font-family: var(--dis);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--t9);
+      }
+      .slot-avail {
+        font-size: 10px;
+        color: var(--t6);
+        margin-top: 2px;
+        font-weight: 500;
+      }
+
+      fieldset {
+        border: none;
+        padding: 0;
+      }
+      legend {
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--t6);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .radio-group {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .radio-opt {
+        flex: 1;
+        border: 1px solid var(--t1);
+        border-radius: var(--r-md);
+        padding: 9px 11px;
+        cursor: pointer;
+        transition: all var(--t);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .radio-opt:has(input:checked) {
+        border-color: var(--t8);
+        background: rgba(0, 0, 0, 0.02);
+      }
+      .radio-opt input[type="radio"] {
+        accent-color: var(--cop);
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+      .radio-opt-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--t9);
+      }
+      .radio-opt-desc {
+        font-size: 10px;
+        color: var(--t6);
+      }
+      .behalf-fields {
+        display: none;
+      }
+      .behalf-fields.show {
+        display: block;
+      }
+
+      /* Survey */
+      .survey-progress {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 16px;
+        align-items: center;
+      }
+      .survey-prog-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--t1);
+        transition: background var(--t);
+      }
+      .survey-prog-dot.done {
+        background: var(--t9);
+      }
+      .survey-prog-dot.current {
+        background: var(--cop);
+        transform: scale(1.3);
+      }
+      .survey-step {
+        display: none;
+      }
+      .survey-step.active {
+        display: block;
+      }
+      .survey-q {
+        font-family: var(--dis);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--t9);
+        margin-bottom: 12px;
+        line-height: 1.15;
+      }
+      .rating-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .rating-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: var(--r-md);
+        border: 1px solid var(--t1);
+        background: var(--wh);
+        font-family: var(--dis);
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all var(--t);
+        color: var(--t9);
+      }
+      .rating-btn:hover,
+      .rating-btn.selected {
+        background: var(--bk);
+        color: #fff;
+        border-color: var(--bk);
+      }
+      .options-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .opt-btn {
+        padding: 9px 11px;
+        border-radius: var(--r-md);
+        border: 1px solid var(--t1);
+        background: var(--wh);
+        font-size: 12px;
+        cursor: pointer;
+        transition: all var(--t);
+        text-align: left;
+        font-family: var(--bd);
+        font-weight: 500;
+        color: var(--t9);
+      }
+      .opt-btn:hover,
+      .opt-btn.selected {
+        border-color: var(--t9);
+        background: var(--t9);
+        color: #fff;
+      }
+      .survey-textarea {
+        width: 100%;
+        min-height: 72px;
+        padding: 9px;
+        border: 1px solid var(--t1);
+        border-radius: var(--r-md);
+        font-size: 13px;
+        font-family: var(--bd);
+        outline: none;
+        resize: vertical;
+        color: var(--t9);
+      }
+      .survey-textarea:focus {
+        border-color: var(--t3);
+      }
+
+      /* Toast */
+      .toast-container {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        pointer-events: none;
+      }
+      .toast {
+        background: var(--bk);
+        color: #fff;
+        padding: 8px 18px;
+        border-radius: 2px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        box-shadow: var(--sh);
+        opacity: 0;
+        transform: translateY(6px);
+        transition: all 0.22s;
+        white-space: nowrap;
+        border-left: 3px solid var(--cop);
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .toast.success {
+        border-left-color: #16a34a;
+      }
+      .toast.error {
+        border-left-color: #991b1b;
+      }
+
+      /* Empty state */
+      .empty-state {
+        text-align: center;
+        padding: 48px 20px;
+        color: var(--t6);
+      }
+      .empty-state i {
+        font-size: 36px;
+        display: block;
+        margin-bottom: 12px;
+        color: var(--t1);
+      }
+      .empty-state h3 {
+        font-family: var(--dis);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--t8);
+        margin-bottom: 6px;
+      }
+      .empty-state p {
+        font-size: 12px;
+        color: var(--t6);
+      }
+
+      /* Sidebar overlay */
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 15;
+      }
+      .sidebar-overlay.show {
+        display: block;
+      }
+
+      /* Responsive */
+      @media (max-width: 960px) {
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .create-wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 700px) {
+        .sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          height: 100vh;
+          z-index: 16;
+          transform: translateX(-100%);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .menu-btn {
+          display: flex;
+        }
+        .search-field {
+          width: 140px;
+        }
+        .welcome-strip {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .menu-grid {
+          grid-template-columns: 1fr;
+        }
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+        .dialog-footer {
+          flex-direction: column-reverse;
+        }
+        .dialog-footer .btn {
+          width: 100%;
+          justify-content: center;
+        }
+        .radio-group,
+        .day-checkboxes,
+        .options-grid {
+          grid-template-columns: 1fr;
+          display: flex;
+          flex-direction: column;
+        }
+        .topbar-title {
+          font-size: 17px;
+        }
+      }
+      @media (max-width: 480px) {
+        .page-content {
+          padding: 14px;
+        }
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- SIDEBAR OVERLAY -->
+      <div
+        class="sidebar-overlay"
+        id="sidebar-overlay"
+        onclick="closeSidebar()"
+      ></div>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="cop-bar"></div>
+        <div class="sidebar-brand">
+          <div class="brand-mark">
+            <svg
+              viewBox="160 135 365 385"
+              width="22"
+              height="23"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <polygon
+                fill="white"
+                points="325.29,377.98 275.34,513.01 191.61,513.01 220.29,435.6"
+              />
+              <polygon
+                fill="white"
+                points="357.8,377.98 407.75,513.01 491.49,513.01 462.8,435.6"
+              />
+              <path
+                fill="white"
+                fill-rule="evenodd"
+                d="M425.58 144.05l90.89 250.67c-48.07,-12.82 -98.22,-20.54 -149.86,-22.48l-24.75 -193.1 -0.61 0 -24.75 193.03c-51.62,1.82 -101.78,9.4 -149.86,22.1l92.54 -250.21 -1.32 0 168.96 0 -1.24 0z"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-text">ARRIDEX</div>
+            <div class="brand-sub">Lunch Reservation</div>
+          </div>
+        </div>
+
+        <div class="sidebar-user">
+          <div class="user-avatar">IU</div>
+          <div class="user-info">
+            <p>Inemesit Udoituen</p>
+            <span>Process Improvement</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Section navigation">
+          <a
+            class="nav-item active"
+            data-view="menu"
+            onclick="switchView('menu', this)"
+            href="#"
+            role="button"
+            aria-current="page"
+          >
+            <i class="fa-solid fa-bowl-food" aria-hidden="true"></i
+            ><span class="nav-label">Menu overview</span>
+          </a>
+          <a
+            class="nav-item"
+            data-view="mybookings"
+            onclick="switchView('mybookings', this)"
+            href="#"
+            role="button"
+          >
+            <i class="fa-solid fa-bookmark" aria-hidden="true"></i
+            ><span class="nav-label">My bookings</span>
+            <span
+              class="nav-badge"
+              id="my-badge"
+              style="display: none"
+              aria-live="polite"
+            ></span>
+          </a>
+          <div class="nav-sec admin-only-nav">Admin</div>
+          <a
+            class="nav-item admin-only-nav"
+            data-view="staffbookings"
+            onclick="switchView('staffbookings', this)"
+            href="#"
+            role="button"
+          >
+            <i class="fa-solid fa-users" aria-hidden="true"></i
+            ><span class="nav-label">Staff bookings</span>
+          </a>
+          <a
+            class="nav-item admin-only-nav"
+            data-view="createmenu"
+            onclick="switchView('createmenu', this)"
+            href="#"
+            role="button"
+          >
+            <i class="fa-solid fa-circle-plus" aria-hidden="true"></i
+            ><span class="nav-label">Create menu</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="admin-toggle-wrap">
+            <span class="admin-toggle-lbl"
+              ><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Admin
+              view</span
+            >
+            <label class="toggle" aria-label="Toggle admin view">
+              <input
+                type="checkbox"
+                id="admin-toggle"
+                onchange="toggleAdmin(this.checked)"
+              />
+              <span class="toggle-track"></span
+              ><span class="toggle-thumb"></span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <div class="main">
+        <div class="topbar">
+          <div class="topbar-left">
+            <button
+              class="menu-btn"
+              onclick="openSidebar()"
+              aria-label="Open menu"
+              id="menu-btn"
+            >
+              <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+            <h2 class="topbar-title" id="topbar-title">Menu overview</h2>
+          </div>
+          <div class="topbar-right">
+            <div class="search-field" id="search-wrap" role="search">
+              <i class="fa-solid fa-search" aria-hidden="true"></i>
+              <input
+                type="search"
+                placeholder="Search meals…"
+                id="search-input"
+                aria-label="Search meals"
+                oninput="filterMenu()"
+              />
+            </div>
+            <button
+              class="btn btn-sm admin-only-nav"
+              id="export-btn"
+              onclick="exportCSV()"
+              style="display: none"
+            >
+              <i class="fa-solid fa-download" aria-hidden="true"></i> Export
+            </button>
+          </div>
+        </div>
+
+        <main class="page-content" id="main-content" tabindex="-1">
+          <!-- VIEW: Menu -->
+          <section
+            class="view active"
+            id="view-menu"
+            aria-labelledby="menu-view-title"
+          >
+            <div class="welcome-strip">
+              <div class="welcome-text">
+                <div class="cop-rule-inline"></div>
+                <h2 id="menu-view-title">Hello, Inemesit.</h2>
+                <p>
+                  Book your lunch for the week ahead. Today's meals are closed
+                  for booking.
+                </p>
+              </div>
+              <div class="today-chip">
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i
+                >&nbsp;&nbsp;<span id="today-label">Wed, 17 Jun</span>
+              </div>
+            </div>
+
+            <div class="filter-bar" role="toolbar" aria-label="Filter by day">
+              <div
+                id="day-chips"
+                role="group"
+                aria-label="Day filter"
+                style="display: flex; gap: 0; flex-wrap: wrap"
+              ></div>
+            </div>
+            <div
+              class="filter-bar"
+              role="toolbar"
+              style="justify-content: space-between"
+            >
+              <div class="chip-group" role="group" aria-label="Time slot">
+                <button
+                  class="chip active"
+                  onclick="filterSlot('12:00 - 12:30', this)"
+                >
+                  12:00 – 12:30
+                </button>
+                <button class="chip" onclick="filterSlot('12:30 - 1:00', this)">
+                  12:30 – 1:00
+                </button>
+              </div>
+              <div class="chip-group" role="group" aria-label="Category">
+                <button class="chip active" onclick="filterCat('All', this)">
+                  All
+                </button>
+                <button class="chip" onclick="filterCat('Local', this)">
+                  Local
+                </button>
+                <button class="chip" onclick="filterCat('Continental', this)">
+                  Continental
+                </button>
+              </div>
+            </div>
+            <div
+              class="menu-grid"
+              id="menu-grid"
+              role="list"
+              aria-label="Available meals"
+              aria-live="polite"
+            ></div>
+          </section>
+
+          <!-- VIEW: My Bookings -->
+          <section
+            class="view"
+            id="view-mybookings"
+            aria-labelledby="mybookings-title"
+          >
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" id="mybookings-title">My bookings</h2>
+                <p class="section-sub" id="my-count-label" aria-live="polite">
+                  0 bookings this week
+                </p>
+              </div>
+              <button class="btn btn-sm" onclick="exportMyBookings()">
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Export
+              </button>
+            </div>
+            <div
+              class="booking-list"
+              id="my-booking-list"
+              aria-live="polite"
+            ></div>
+          </section>
+
+          <!-- VIEW: Staff Bookings -->
+          <section
+            class="view"
+            id="view-staffbookings"
+            aria-labelledby="staff-title"
+          >
+            <div class="section-header" style="margin-bottom: 14px">
+              <h2 class="section-title" id="staff-title">Staff bookings</h2>
+            </div>
+            <div class="stats-grid" id="staff-stats" role="list"></div>
+            <div class="filter-row" role="toolbar">
+              <select
+                class="filter-select"
+                id="sf-day"
+                onchange="renderStaffTable()"
+                aria-label="Filter by day"
+              >
+                <option value="">All days</option>
+                <option>Tuesday</option>
+                <option>Wednesday</option>
+                <option>Thursday</option>
+                <option>Friday</option>
+              </select>
+              <select
+                class="filter-select"
+                id="sf-cat"
+                onchange="renderStaffTable()"
+                aria-label="Filter by category"
+              >
+                <option value="">All categories</option>
+                <option>Local</option>
+                <option>Continental</option>
+              </select>
+              <select
+                class="filter-select"
+                id="sf-slot"
+                onchange="renderStaffTable()"
+                aria-label="Filter by slot"
+              >
+                <option value="">All slots</option>
+                <option>12:00 - 12:30</option>
+                <option>12:30 - 1:00</option>
+              </select>
+              <select
+                class="filter-select"
+                id="sf-behalf"
+                onchange="renderStaffTable()"
+                aria-label="Filter by type"
+              >
+                <option value="">Self &amp; on behalf</option>
+                <option value="No">Self only</option>
+                <option value="Yes">On behalf only</option>
+              </select>
+              <button
+                class="btn btn-sm btn-ghost"
+                onclick="resetStaffFilters()"
+              >
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset
+              </button>
+              <button
+                class="btn btn-sm btn-copper"
+                onclick="exportCSV()"
+                style="margin-left: auto"
+              >
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Export
+                CSV
+              </button>
+            </div>
+            <p class="record-info" id="staff-count" aria-live="polite"></p>
+            <div class="table-wrap">
+              <table aria-label="Staff bookings">
+                <thead>
+                  <tr>
+                    <th scope="col" onclick="sortStaff('name')">
+                      Name <span aria-hidden="true">↕</span>
+                    </th>
+                    <th scope="col" onclick="sortStaff('menu')">
+                      Menu <span aria-hidden="true">↕</span>
+                    </th>
+                    <th scope="col" onclick="sortStaff('cat')">
+                      Category <span aria-hidden="true">↕</span>
+                    </th>
+                    <th scope="col" onclick="sortStaff('slot')">
+                      Slot <span aria-hidden="true">↕</span>
+                    </th>
+                    <th scope="col" onclick="sortStaff('day')">
+                      Day <span aria-hidden="true">↕</span>
+                    </th>
+                    <th scope="col" onclick="sortStaff('date')">
+                      Date <span aria-hidden="true">↕</span>
+                    </th>
+                    <th scope="col" onclick="sortStaff('behalf')">
+                      Type <span aria-hidden="true">↕</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="staff-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- VIEW: Create Menu -->
+          <section
+            class="view"
+            id="view-createmenu"
+            aria-labelledby="create-title"
+          >
+            <div class="section-header" style="margin-bottom: 16px">
+              <h2 class="section-title" id="create-title">Create menu</h2>
+            </div>
+            <div class="create-wrap">
+              <div>
+                <!-- Prefill from last week -->
+                <div class="prefill-box">
+                  <div class="prefill-box-title">
+                    <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                    Prefill from last week
+                  </div>
+                  <p class="prefill-box-desc">
+                    Load last week's menu as a starting point. Dates advance by
+                    7 days automatically — adjust before adding.
+                  </p>
+                  <div style="display: flex; gap: 8px">
+                    <button
+                      class="btn btn-sm btn-copper"
+                      type="button"
+                      onclick="prefillLastWeek()"
+                    >
+                      <i
+                        class="fa-solid fa-wand-magic-sparkles"
+                        aria-hidden="true"
+                      ></i>
+                      Load last week
+                    </button>
+                    <button
+                      class="btn btn-sm btn-ghost"
+                      type="button"
+                      onclick="clearPrefill()"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+
+                <div class="prefill-banner" id="prefill-banner">
+                  <i
+                    class="fa-solid fa-circle-info"
+                    style="color: var(--cop); font-size: 15px; flex-shrink: 0"
+                    aria-hidden="true"
+                  ></i>
+                  <p id="prefill-banner-msg">
+                    Loaded. Adjust dates then click Add all.
+                  </p>
+                  <button
+                    class="btn btn-sm btn-primary"
+                    type="button"
+                    onclick="addAllPrefill()"
+                  >
+                    Add all
+                  </button>
+                </div>
+                <div id="prefill-list" class="prefill-list"></div>
+
+                <!-- Add form -->
+                <div class="form-card">
+                  <p class="form-card-title">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Add
+                    single item
+                  </p>
+                  <form
+                    id="create-menu-form"
+                    onsubmit="addMenuItem(event)"
+                    novalidate
+                    aria-label="Add menu item"
+                  >
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label" for="cm-cat"
+                          >Category
+                          <span class="req" aria-hidden="true">*</span></label
+                        >
+                        <select class="form-select" id="cm-cat" required>
+                          <option>Local</option>
+                          <option>Continental</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="cm-slot"
+                          >Time slot
+                          <span class="req" aria-hidden="true">*</span></label
+                        >
+                        <select class="form-select" id="cm-slot" required>
+                          <option>12:00 - 12:30</option>
+                          <option>12:30 - 1:00</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cm-name"
+                        >Menu name
+                        <span class="req" aria-hidden="true">*</span></label
+                      >
+                      <input
+                        class="form-input"
+                        type="text"
+                        id="cm-name"
+                        placeholder="e.g. Jollof rice with turkey and salad"
+                        required
+                        aria-describedby="cm-name-err"
+                      />
+                      <span class="form-error" id="cm-name-err" role="alert"
+                        >Please enter a menu name.</span
+                      >
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label class="form-label" for="cm-date"
+                          >Date
+                          <span class="req" aria-hidden="true">*</span></label
+                        >
+                        <input
+                          class="form-input"
+                          type="date"
+                          id="cm-date"
+                          required
+                          oninput="autoPopulateDay('cm-date', 'cm-day')"
+                          aria-describedby="cm-date-err"
+                        />
+                        <span class="form-error" id="cm-date-err" role="alert"
+                          >Please select a date.</span
+                        >
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="cm-day">Day</label>
+                        <input
+                          class="form-input"
+                          type="text"
+                          id="cm-day"
+                          readonly
+                          placeholder="Auto from date"
+                          style="background: var(--t05); color: var(--t6)"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cm-seats"
+                        >Available seats</label
+                      >
+                      <input
+                        class="form-input"
+                        type="number"
+                        id="cm-seats"
+                        value="30"
+                        min="1"
+                        max="60"
+                      />
+                    </div>
+                    <div class="form-actions">
+                      <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> Add
+                        to menu
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-ghost"
+                        onclick="clearMenuForm()"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Menu table -->
+              <div>
+                <div class="section-header" style="margin-bottom: 10px">
+                  <p class="record-info" id="cm-count" aria-live="polite"></p>
+                  <div style="display: flex; gap: 8px">
+                    <input
+                      class="form-input"
+                      type="search"
+                      id="cm-search"
+                      placeholder="Search…"
+                      oninput="renderCreateTable()"
+                      style="width: 140px; padding: 5px 10px; font-size: 12px"
+                    />
+                    <button class="btn btn-sm" onclick="exportMenuCSV()">
+                      <i class="fa-solid fa-download" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table aria-label="Current menu items">
+                    <thead>
+                      <tr>
+                        <th scope="col">Category</th>
+                        <th scope="col">Menu</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Day</th>
+                        <th scope="col">Slot</th>
+                        <th scope="col">Seats</th>
+                        <th scope="col">
+                          <span class="sr-only">Actions</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody id="cm-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- BOOKING DIALOG -->
+    <dialog id="booking-dialog" aria-labelledby="dlg-title" aria-modal="true">
+      <div class="dialog-header">
+        <h3 class="dialog-title" id="dlg-title">Reserve your seat</h3>
+        <button
+          class="dialog-close"
+          onclick="closeBookingDialog()"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="dialog-cop-rule"></div>
+      <div class="dialog-body">
+        <div class="dish-preview">
+          <div class="dish-emoji" id="d-emoji">🍛</div>
+          <div>
+            <div class="dish-name" id="d-name">—</div>
+            <div class="dish-sub" id="d-meta">—</div>
+          </div>
+        </div>
+
+        <p class="subsection-label">Select days to book</p>
+        <p style="font-size: 11px; color: var(--t6); margin-bottom: 10px">
+          Pick one or more days. Today and past dates are unavailable.
+        </p>
+        <div
+          class="day-checkboxes"
+          id="day-checkboxes"
+          role="group"
+          aria-label="Select days"
+        ></div>
+
+        <div id="slot-assignments" style="display: none; margin-bottom: 14px">
+          <p class="subsection-label">Choose slot per day</p>
+          <div id="slot-assignment-rows"></div>
+        </div>
+
+        <form id="booking-form" novalidate aria-label="Booking details">
+          <fieldset>
+            <legend>Booking for</legend>
+            <div class="radio-group" role="radiogroup">
+              <label class="radio-opt">
+                <input
+                  type="radio"
+                  name="behalf"
+                  value="self"
+                  checked
+                  onchange="handleBehalfChange(this.value)"
+                />
+                <div>
+                  <div class="radio-opt-name">Myself</div>
+                  <div class="radio-opt-desc">Book for your own lunch</div>
+                </div>
+              </label>
+              <label class="radio-opt">
+                <input
+                  type="radio"
+                  name="behalf"
+                  value="other"
+                  onchange="handleBehalfChange(this.value)"
+                />
+                <div>
+                  <div class="radio-opt-name">Someone else</div>
+                  <div class="radio-opt-desc">Proxy booking</div>
+                </div>
+              </label>
+            </div>
+          </fieldset>
+          <div class="behalf-fields" id="behalf-fields">
+            <div class="form-group">
+              <label class="form-label" for="b-behalf-name"
+                >Name of person
+                <span class="req" aria-hidden="true">*</span></label
+              >
+              <input
+                class="form-input"
+                type="text"
+                id="b-behalf-name"
+                placeholder="Full name"
+                autocomplete="name"
+                aria-describedby="b-behalf-err"
+              />
+              <span class="form-error" id="b-behalf-err" role="alert"
+                >Please enter the person's name.</span
+              >
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="b-behalf-dept"
+                >Department (optional)</label
+              >
+              <input
+                class="form-input"
+                type="text"
+                id="b-behalf-dept"
+                placeholder="e.g. Finance"
+              />
+            </div>
+          </div>
+          <div class="form-group" style="margin-top: 8px">
+            <label class="form-label" for="b-notes">Notes (optional)</label>
+            <input
+              class="form-input"
+              type="text"
+              id="b-notes"
+              placeholder="Dietary request…"
+              maxlength="120"
+            />
+          </div>
+        </form>
+      </div>
+      <div class="dialog-footer">
+        <button class="btn" onclick="closeBookingDialog()">Cancel</button>
+        <button
+          class="btn btn-primary"
+          id="confirm-btn"
+          onclick="confirmBooking()"
+        >
+          <i class="fa-solid fa-check" aria-hidden="true"></i> Confirm booking
+        </button>
+      </div>
+    </dialog>
+
+    <!-- SURVEY DIALOG -->
+    <dialog id="survey-dialog" aria-labelledby="survey-title" aria-modal="true">
+      <div class="dialog-header">
+        <h3 class="dialog-title" id="survey-title">Weekly feedback</h3>
+        <button
+          class="dialog-close"
+          onclick="closeSurveyDialog()"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="dialog-cop-rule"></div>
+      <div class="dialog-body">
+        <p
+          style="
+            font-size: 12px;
+            color: var(--t6);
+            margin-bottom: 14px;
+            line-height: 1.6;
+          "
+        >
+          Before booking for next week, share a quick 4-question survey about
+          last week's meals. Under a minute.
+        </p>
+        <div
+          class="survey-progress"
+          id="survey-prog"
+          role="progressbar"
+          aria-valuemin="1"
+          aria-valuemax="4"
+          aria-valuenow="1"
+        ></div>
+
+        <div class="survey-step active" id="sq1">
+          <p class="survey-q">
+            How satisfied were you with last week's menu variety?
+          </p>
+          <div class="rating-row" role="group" aria-label="Rating 1–5">
+            <button
+              type="button"
+              class="rating-btn"
+              onclick="setSurvey('q1', 1, this)"
+              aria-label="1 — Very dissatisfied"
+            >
+              1
+            </button>
+            <button
+              type="button"
+              class="rating-btn"
+              onclick="setSurvey('q1', 2, this)"
+              aria-label="2"
+            >
+              2
+            </button>
+            <button
+              type="button"
+              class="rating-btn"
+              onclick="setSurvey('q1', 3, this)"
+              aria-label="3 — Neutral"
+            >
+              3
+            </button>
+            <button
+              type="button"
+              class="rating-btn"
+              onclick="setSurvey('q1', 4, this)"
+              aria-label="4"
+            >
+              4
+            </button>
+            <button
+              type="button"
+              class="rating-btn"
+              onclick="setSurvey('q1', 5, this)"
+              aria-label="5 — Very satisfied"
+            >
+              5
+            </button>
+          </div>
+        </div>
+        <div class="survey-step" id="sq2">
+          <p class="survey-q">How was the food quality last week?</p>
+          <div class="options-grid" role="group">
+            <button
+              type="button"
+              class="opt-btn"
+              onclick="setSurveyOpt('q2', 'Excellent', this)"
+            >
+              😄 Excellent
+            </button>
+            <button
+              type="button"
+              class="opt-btn"
+              onclick="setSurveyOpt('q2', 'Good', this)"
+            >
+              🙂 Good
+            </button>
+            <button
+              type="button"
+              class="opt-btn"
+              onclick="setSurveyOpt('q2', 'Average', this)"
+            >
+              😐 Average
+            </button>
+            <button
+              type="button"
+              class="opt-btn"
+              onclick="setSurveyOpt('q2', 'Poor', this)"
+            >
+              😞 Poor
+            </button>
+          </div>
+        </div>
+        <div class="survey-step" id="sq3">
+          <p class="survey-q">Which meal type do you prefer more of?</p>
+          <div class="options-grid" role="group">
+            <button
+              type="button"
+              class="opt-btn"
+              onclick="setSurveyOpt('q3', 'More local', this)"
+            >
+              🍲 More local
+            </button>
+            <button
+              type="button"
+              class="opt-btn"
+              onclick="setSurveyOpt('q3', 'More continental', this)"
+            >
+              🍝 More continental
+            </button>
+            <button
+              type="button"
+              class="opt-btn"
+              onclick="setSurveyOpt('q3', 'Balanced mix', this)"
+            >
+              ⚖️ Balanced mix
+            </button>
+            <button
+              type="button"
+              class="opt-btn"
+              onclick="setSurveyOpt('q3', 'No preference', this)"
+            >
+              🤷 No preference
+            </button>
+          </div>
+        </div>
+        <div class="survey-step" id="sq4">
+          <p class="survey-q">Any suggestions for upcoming meals?</p>
+          <textarea
+            class="survey-textarea"
+            id="sq4-text"
+            placeholder="Optional — leave blank to skip"
+            aria-label="Meal suggestions"
+          ></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button
+          class="btn"
+          id="survey-back"
+          onclick="surveyNav(-1)"
+          style="display: none"
+        >
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back
+        </button>
+        <button class="btn btn-primary" id="survey-next" onclick="surveyNav(1)">
+          Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </button>
+        <button
+          class="btn btn-primary"
+          id="survey-submit"
+          onclick="submitSurvey()"
+          style="display: none"
+        >
+          <i class="fa-solid fa-check" aria-hidden="true"></i> Submit &amp;
+          continue
+        </button>
+      </div>
+    </dialog>
+
+    <!-- Toast -->
+    <div class="toast-container" aria-live="assertive" aria-atomic="true">
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+      /* ═══ EMOJIS & HELPERS ═══ */
+      const EMOJIS = {
+        jollof: "🍛",
+        eba: "🥘",
+        amala: "🍲",
+        beans: "🍞",
+        spaghetti: "🍝",
+        yam: "🍠",
+        rice: "🍚",
+        chicken: "🍗",
+        soup: "🥣",
+        fish: "🐟",
+        egg: "🥚",
+      };
+      function getEmoji(n) {
+        const l = n.toLowerCase();
+        for (const [k, v] of Object.entries(EMOJIS)) {
+          if (l.includes(k)) return v;
+        }
+        return "🍽️";
+      }
+      function dayTag(d) {
+        return (
+          {
+            Wednesday: "tag-wed",
+            Thursday: "tag-thu",
+            Friday: "tag-fri",
+            Tuesday: "tag-tue",
+            Monday: "tag-mon",
+          }[d] || "tag-mon"
+        );
+      }
+      const TODAY = new Date("2026-06-17"); // Wednesday — replace with new Date() in production
+      const TODAY_STR = "Wednesday";
+      function isDateTodayOrPast(isoStr) {
+        if (!isoStr) return true;
+        const [y, m, d] = isoStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        const t = new Date(
+          TODAY.getFullYear(),
+          TODAY.getMonth(),
+          TODAY.getDate(),
+        );
+        return dt <= t;
+      }
+      function getISODate(d) {
+        return d.toISOString().split("T")[0];
+      }
+      function addDays(d, n) {
+        const r = new Date(d);
+        r.setDate(r.getDate() + n);
+        return r;
+      }
+      function getMondayOfWeek(d) {
+        const day = d.getDay();
+        const diff = d.getDate() - (day === 0 ? 6 : day - 1);
+        return new Date(d.getFullYear(), d.getMonth(), diff);
+      }
+      const THIS_MONDAY = getMondayOfWeek(TODAY);
+
+      /* ═══ DATA ═══ */
+      let menuItems = [
+        {
+          id: 1,
+          cat: "Continental",
+          name: "Jollof rice with Turkey and salad",
+          date: "Friday, June 19, 2026",
+          isoDate: "2026-06-19",
+          day: "Friday",
+          slot: "12:00 - 12:30",
+          seats: 4,
+          total: 30,
+        },
+        {
+          id: 2,
+          cat: "Continental",
+          name: "Jollof rice and turkey with salad",
+          date: "Friday, June 19, 2026",
+          isoDate: "2026-06-19",
+          day: "Friday",
+          slot: "12:30 - 1:00",
+          seats: 5,
+          total: 30,
+        },
+        {
+          id: 3,
+          cat: "Local",
+          name: "Eba and Egusi soup",
+          date: "Thursday, June 18, 2026",
+          isoDate: "2026-06-18",
+          day: "Thursday",
+          slot: "12:30 - 1:00",
+          seats: 1,
+          total: 30,
+        },
+        {
+          id: 4,
+          cat: "Local",
+          name: "Amala and Ewedu soup",
+          date: "Thursday, June 18, 2026",
+          isoDate: "2026-06-18",
+          day: "Thursday",
+          slot: "12:00 - 12:30",
+          seats: 9,
+          total: 30,
+        },
+        {
+          id: 5,
+          cat: "Local",
+          name: "Beans and Bread with chicken",
+          date: "Wednesday, June 17, 2026",
+          isoDate: "2026-06-17",
+          day: "Wednesday",
+          slot: "12:30 - 1:00",
+          seats: 1,
+          total: 30,
+        },
+        {
+          id: 6,
+          cat: "Continental",
+          name: "Jollof spaghetti with chicken",
+          date: "Wednesday, June 17, 2026",
+          isoDate: "2026-06-17",
+          day: "Wednesday",
+          slot: "12:00 - 12:30",
+          seats: 5,
+          total: 30,
+        },
+        {
+          id: 7,
+          cat: "Local",
+          name: "Boiled yam, fish sauce, and egg sauce",
+          date: "Tuesday, June 16, 2026",
+          isoDate: "2026-06-16",
+          day: "Tuesday",
+          slot: "12:00 - 12:30",
+          seats: 10,
+          total: 30,
+        },
+        {
+          id: 8,
+          cat: "Local",
+          name: "Boiled yam, fish sauce, and egg sauce",
+          date: "Tuesday, June 16, 2026",
+          isoDate: "2026-06-16",
+          day: "Tuesday",
+          slot: "12:30 - 1:00",
+          seats: 3,
+          total: 30,
+        },
+      ];
+      let myBookings = [];
+      let staffBookings = [
+        {
+          name: "Soliu Adeosun",
+          menu: "Beans and Bread with chicken",
+          cat: "Local",
+          slot: "12:30 - 1:00",
+          day: "Wednesday",
+          date: "Wednesday, June 17, 2026",
+          behalf: "Yes",
+          bookedBy: "Inemesit Udoituen",
+        },
+        {
+          name: "Folorunso Ibukunoluwa",
+          menu: "Jollof rice with Turkey and salad",
+          cat: "Continental",
+          slot: "12:00 - 12:30",
+          day: "Friday",
+          date: "Friday, June 19, 2026",
+          behalf: "Yes",
+          bookedBy: "Inemesit Udoituen",
+        },
+        {
+          name: "Thanga Pandiyan",
+          menu: "Jollof spaghetti with chicken",
+          cat: "Continental",
+          slot: "12:00 - 12:30",
+          day: "Wednesday",
+          date: "Wednesday, June 17, 2026",
+          behalf: "Yes",
+          bookedBy: "Inemesit Udoituen",
+        },
+        {
+          name: "Amaka Eze",
+          menu: "Boiled yam, fish sauce, and egg sauce",
+          cat: "Local",
+          slot: "12:00 - 12:30",
+          day: "Tuesday",
+          date: "Tuesday, June 16, 2026",
+          behalf: "No",
+          bookedBy: "Amaka Eze",
+        },
+      ];
+
+      /* ═══ STATE ═══ */
+      let isAdmin = false,
+        currentDay = "All",
+        activeSlot = "12:00 - 12:30",
+        activeCat = "All",
+        currentView = "menu";
+      let activeMenuId = null,
+        behalfMode = "self";
+      let staffSortKey = "name",
+        staffSortDir = 1;
+      let prefillItems = [];
+      let surveyCompletedWeeks = [];
+      let surveyAnswers = { q1: null, q2: null, q3: null, q4: "" };
+      let surveyStep = 1;
+      let pendingBookingCallback = null;
+      let _surveyTargetMenuId = null;
+      let daySlotSelections = {};
+
+      /* ═══ SIDEBAR ═══ */
+      function openSidebar() {
+        document.getElementById("sidebar").classList.add("open");
+        document.getElementById("sidebar-overlay").classList.add("show");
+      }
+      function closeSidebar() {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sidebar-overlay").classList.remove("show");
+      }
+
+      /* ═══ VIEW SWITCHING ═══ */
+      const VIEW_TITLES = {
+        menu: "Menu overview",
+        mybookings: "My bookings",
+        staffbookings: "Staff bookings",
+        createmenu: "Create menu",
+      };
+      function switchView(v, el) {
+        event && event.preventDefault();
+        currentView = v;
+        document
+          .querySelectorAll(".view")
+          .forEach((x) => x.classList.remove("active"));
+        document.querySelectorAll(".nav-item").forEach((x) => {
+          x.classList.remove("active");
+          x.removeAttribute("aria-current");
+        });
+        document.getElementById("view-" + v).classList.add("active");
+        if (el) {
+          el.classList.add("active");
+          el.setAttribute("aria-current", "page");
+        }
+        document.getElementById("topbar-title").textContent =
+          VIEW_TITLES[v] || v;
+        document.getElementById("search-wrap").style.visibility =
+          v === "menu" ? "visible" : "hidden";
+        if (v === "mybookings") renderMyBookings();
+        if (v === "staffbookings") {
+          renderStaffStats();
+          renderStaffTable();
+        }
+        if (v === "createmenu") renderCreateTable();
+        closeSidebar();
+      }
+
+      /* ═══ ADMIN ═══ */
+      function toggleAdmin(on) {
+        isAdmin = on;
+        document
+          .querySelectorAll(".admin-only-nav")
+          .forEach((el) => el.classList.toggle("visible", on));
+        document.getElementById("export-btn").style.display = on ? "" : "none";
+        if (
+          !on &&
+          (currentView === "staffbookings" || currentView === "createmenu")
+        )
+          switchView(
+            "menu",
+            document.querySelector('.nav-item[data-view="menu"]'),
+          );
+      }
+
+      /* ═══ DAY STRIP ═══ */
+      const DAYS = ["Tuesday", "Wednesday", "Thursday", "Friday"];
+      function buildDayStrip() {
+        const c = document.getElementById("day-chips");
+        c.innerHTML = "";
+        const allBtn = document.createElement("button");
+        allBtn.className = "chip active";
+        allBtn.textContent = "All week";
+        allBtn.onclick = () => {
+          currentDay = "All";
+          c.querySelectorAll(".chip").forEach((x) =>
+            x.classList.remove("active"),
+          );
+          allBtn.classList.add("active");
+          renderMenuGrid();
+        };
+        c.appendChild(allBtn);
+        DAYS.forEach((d) => {
+          const btn = document.createElement("button");
+          const isToday = d === TODAY_STR;
+          btn.className = "chip" + (currentDay === d ? " active" : "");
+          btn.textContent = isToday ? d + " ·today" : d;
+          btn.onclick = () => {
+            currentDay = d;
+            c.querySelectorAll(".chip").forEach((x) =>
+              x.classList.remove("active"),
+            );
+            btn.classList.add("active");
+            renderMenuGrid();
+          };
+          c.appendChild(btn);
+        });
+      }
+
+      /* ═══ MENU GRID ═══ */
+      function filterSlot(s, el) {
+        activeSlot = s;
+        el.closest(".chip-group")
+          .querySelectorAll(".chip")
+          .forEach((x) => x.classList.remove("active"));
+        el.classList.add("active");
+        renderMenuGrid();
+      }
+      function filterCat(c, el) {
+        activeCat = c;
+        el.closest(".chip-group")
+          .querySelectorAll(".chip")
+          .forEach((x) => x.classList.remove("active"));
+        el.classList.add("active");
+        renderMenuGrid();
+      }
+      function filterMenu() {
+        renderMenuGrid();
+      }
+
+      function renderMenuGrid() {
+        const q = (
+          document.getElementById("search-input").value || ""
+        ).toLowerCase();
+        const items = menuItems.filter((m) => {
+          if (m.slot !== activeSlot) return false;
+          if (activeCat !== "All" && m.cat !== activeCat) return false;
+          if (currentDay !== "All" && m.day !== currentDay) return false;
+          if (q && !m.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const grid = document.getElementById("menu-grid");
+        if (!items.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <i class="fa-solid fa-bowl-food"></i>
+      <h3>Nothing here</h3>
+      <p>Try adjusting the day, slot, or category filter.</p>
+    </div>`;
+          return;
+        }
+        grid.innerHTML = items
+          .map((m) => {
+            const booked = myBookings.some(
+              (b) => b.slots && b.slots.some((s) => s.menuId === m.id),
+            );
+            const full = m.seats === 0;
+            const closed = isDateTodayOrPast(m.isoDate);
+            const pct = Math.round(((m.total - m.seats) / m.total) * 100);
+            const fillCls =
+              m.seats === 0 ? "critical" : m.seats <= 3 ? "low" : "";
+            const disabled = closed || full;
+            return `<article class="menu-card${booked ? " is-booked" : ""}${full && !closed ? " is-full" : ""}${closed ? " is-today" : ""}"
+      role="listitem"
+      onclick="${disabled ? "null" : "openBookingDialog(" + m.id + ")"}"
+      onkeydown="${disabled ? "null" : "if(event.key==='Enter'||event.key===' ')openBookingDialog(" + m.id + ")"}"
+      tabindex="${disabled ? "-1" : "0"}"
+      aria-label="${m.name}, ${m.slot}, ${closed ? "booking closed" : m.seats + " seats left"}${booked ? ", already booked" : ""}"
+      aria-disabled="${disabled}">
+      <div class="card-thumb">
+        <span aria-hidden="true">${getEmoji(m.name)}</span>
+        <span class="card-day-tag ${dayTag(m.day)}" aria-hidden="true">${m.day}</span>
+        <span class="card-booked-badge" aria-hidden="true">✓ Booked</span>
+        ${closed ? '<div class="card-closed-overlay">Booking closed</div>' : full ? '<div class="card-closed-overlay">Full</div>' : ""}
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">${m.name}</h3>
+        <div class="card-meta" aria-hidden="true">
+          <span><i class="fa-regular fa-clock"></i>${m.slot.replace(" - ", " – ")}</span>
+          <span><i class="fa-solid fa-tag"></i>${m.cat}</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="seat-bar" role="progressbar" aria-valuenow="${m.seats}" aria-valuemin="0" aria-valuemax="${m.total}">
+          <div class="seat-fill ${fillCls}" style="width:${pct}%"></div>
+        </div>
+        <span class="seat-count${full ? " zero" : ""}${closed ? " closed" : ""}" aria-hidden="true">${closed ? "Closed" : full ? "Full" : m.seats + " left"}</span>
+      </div>
+    </article>`;
+          })
+          .join("");
+      }
+
+      /* ═══ SURVEY ═══ */
+      function weekKeyForItem(m) {
+        return getISODate(getMondayOfWeek(new Date(m.isoDate + "T00:00:00")));
+      }
+      function currentWeekKey() {
+        return getISODate(THIS_MONDAY);
+      }
+      function shouldShowSurvey(menuId) {
+        const m = menuItems.find((x) => x.id === menuId);
+        if (!m) return false;
+        const targetKey = weekKeyForItem(m);
+        if (targetKey <= currentWeekKey()) return false;
+        if (surveyCompletedWeeks.includes(targetKey)) return false;
+        if (myBookings.some((b) => b.weekKey === targetKey)) return false;
+        return true;
+      }
+      function openSurveyDialog() {
+        surveyStep = 1;
+        surveyAnswers = { q1: null, q2: null, q3: null, q4: "" };
+        renderSurveyStep();
+        document.getElementById("survey-dialog").showModal();
+      }
+      function closeSurveyDialog() {
+        document.getElementById("survey-dialog").close();
+        pendingBookingCallback = null;
+      }
+      function renderSurveyStep() {
+        for (let i = 1; i <= 4; i++)
+          document
+            .getElementById("sq" + i)
+            .classList.toggle("active", i === surveyStep);
+        document.getElementById("survey-back").style.display =
+          surveyStep > 1 ? "" : "none";
+        document.getElementById("survey-next").style.display =
+          surveyStep < 4 ? "" : "none";
+        document.getElementById("survey-submit").style.display =
+          surveyStep === 4 ? "" : "none";
+        const prog = document.getElementById("survey-prog");
+        prog.innerHTML = [1, 2, 3, 4]
+          .map(
+            (i) =>
+              `<div class="survey-prog-dot${i < surveyStep ? " done" : i === surveyStep ? " current" : ""}"></div>`,
+          )
+          .join("");
+        prog.setAttribute("aria-valuenow", surveyStep);
+      }
+      function setSurvey(q, v, btn) {
+        surveyAnswers[q] = v;
+        btn
+          .closest(".rating-row")
+          .querySelectorAll(".rating-btn")
+          .forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      }
+      function setSurveyOpt(q, v, btn) {
+        surveyAnswers[q] = v;
+        btn
+          .closest(".options-grid")
+          .querySelectorAll(".opt-btn")
+          .forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      }
+      function surveyNav(dir) {
+        if (dir === 1) {
+          if (surveyStep === 1 && !surveyAnswers.q1) {
+            showToast("Please select a rating.", "error");
+            return;
+          }
+          if (surveyStep === 2 && !surveyAnswers.q2) {
+            showToast("Please select an option.", "error");
+            return;
+          }
+          if (surveyStep === 3 && !surveyAnswers.q3) {
+            showToast("Please select an option.", "error");
+            return;
+          }
+        }
+        surveyStep = Math.min(4, Math.max(1, surveyStep + dir));
+        renderSurveyStep();
+      }
+      function submitSurvey() {
+        surveyAnswers.q4 = document.getElementById("sq4-text").value;
+        const m = menuItems.find((x) => x.id === _surveyTargetMenuId);
+        if (m) surveyCompletedWeeks.push(weekKeyForItem(m));
+        document.getElementById("survey-dialog").close();
+        showToast("Thank you for your feedback!", "success");
+        if (pendingBookingCallback) {
+          const cb = pendingBookingCallback;
+          pendingBookingCallback = null;
+          setTimeout(cb, 300);
+        }
+      }
+
+      /* ═══ BOOKING DIALOG ═══ */
+      function openBookingDialog(menuId) {
+        if (shouldShowSurvey(menuId)) {
+          _surveyTargetMenuId = menuId;
+          pendingBookingCallback = () => openBookingDialogDirect(menuId);
+          openSurveyDialog();
+        } else {
+          openBookingDialogDirect(menuId);
+        }
+      }
+      function openBookingDialogDirect(menuId) {
+        const m = menuItems.find((x) => x.id === menuId);
+        if (!m) return;
+        activeMenuId = menuId;
+        daySlotSelections = {};
+        document.getElementById("d-emoji").textContent = getEmoji(m.name);
+        document.getElementById("d-name").textContent = m.name;
+        document.getElementById("d-meta").textContent = m.cat;
+        // Day checkboxes
+        const sameItems = menuItems.filter(
+          (x) => x.name === m.name && !isDateTodayOrPast(x.isoDate),
+        );
+        const dayBox = document.getElementById("day-checkboxes");
+        if (!sameItems.length) {
+          dayBox.innerHTML = `<p style="font-size:12px;color:var(--t6);grid-column:1/-1">No future days available for this meal.</p>`;
+        } else {
+          const byDay = {};
+          sameItems.forEach((x) => {
+            if (!byDay[x.day]) byDay[x.day] = {};
+            byDay[x.day][x.slot] = x;
+          });
+          dayBox.innerHTML = Object.entries(byDay)
+            .map(([day, slots]) => {
+              const alreadyBooked = myBookings.some(
+                (b) =>
+                  b.slots &&
+                  b.slots.some(
+                    (s) =>
+                      menuItems.find((x) => x.id === s.menuId)?.day === day,
+                  ),
+              );
+              return `<label class="day-check-opt${alreadyBooked ? " disabled-day" : ""}">
+        <input type="checkbox" name="book-day" value="${day}" onchange="updateSlotAssignments()" ${alreadyBooked ? "disabled" : ""}>
+        <div><div class="day-check-name">${day}</div><div class="day-check-date">${Object.values(slots)[0].date}</div></div>
+      </label>`;
+            })
+            .join("");
+        }
+        document.getElementById("slot-assignments").style.display = "none";
+        document.getElementById("slot-assignment-rows").innerHTML = "";
+        // Reset form
+        document.querySelector('input[name="behalf"][value="self"]').checked =
+          true;
+        document.getElementById("b-behalf-name").value = "";
+        document.getElementById("b-behalf-dept").value = "";
+        document.getElementById("b-notes").value = "";
+        document.getElementById("behalf-fields").classList.remove("show");
+        behalfMode = "self";
+        document.getElementById("booking-dialog").showModal();
+      }
+      function updateSlotAssignments() {
+        const checked = [
+          ...document.querySelectorAll('input[name="book-day"]:checked'),
+        ].map((x) => x.value);
+        const rows = document.getElementById("slot-assignment-rows");
+        const wrap = document.getElementById("slot-assignments");
+        if (!checked.length) {
+          wrap.style.display = "none";
+          rows.innerHTML = "";
+          return;
+        }
+        wrap.style.display = "block";
+        const m = menuItems.find((x) => x.id === activeMenuId);
+        rows.innerHTML = checked
+          .map((day) => {
+            const dayItems = menuItems.filter(
+              (x) => x.name === m.name && x.day === day,
+            );
+            return `<div style="margin-bottom:10px">
+      <p style="font-size:11px;font-weight:700;color:var(--t6);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">${day}</p>
+      <div class="slot-grid">
+        ${dayItems
+          .map(
+            (
+              di,
+            ) => `<button type="button" class="slot-card${di.seats === 0 ? " " : {}}"]"
+          data-dayslot="${day}__${di.id}"
+          onclick="selectDaySlot('${day}',${di.id},this)"
+          ${di.seats === 0 ? "disabled" : ""}
+          aria-pressed="false">
+          <div class="slot-time">${di.slot.replace(" - ", " – ")}</div>
+          <div class="slot-avail">${di.seats === 0 ? "Full" : di.seats + " seats left"}</div>
+        </button>`,
+          )
+          .join("")}
+      </div>
+    </div>`;
+          })
+          .join("");
+      }
+      function selectDaySlot(day, menuId, btn) {
+        daySlotSelections[day] = menuId;
+        document.querySelectorAll(`[data-dayslot^="${day}__"]`).forEach((b) => {
+          b.classList.remove("selected");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("selected");
+        btn.setAttribute("aria-pressed", "true");
+      }
+      function handleBehalfChange(v) {
+        behalfMode = v;
+        const f = document.getElementById("behalf-fields");
+        if (v === "other") {
+          f.classList.add("show");
+          document.getElementById("b-behalf-name").required = true;
+        } else {
+          f.classList.remove("show");
+          document.getElementById("b-behalf-name").required = false;
+        }
+      }
+      function closeBookingDialog() {
+        document.getElementById("booking-dialog").close();
+        activeMenuId = null;
+        daySlotSelections = {};
+      }
+      function confirmBooking() {
+        const m = menuItems.find((x) => x.id === activeMenuId);
+        if (!m) return;
+        const checkedDays = [
+          ...document.querySelectorAll('input[name="book-day"]:checked'),
+        ].map((x) => x.value);
+        if (!checkedDays.length) {
+          showToast("Please select at least one day.", "error");
+          return;
+        }
+        const missing = checkedDays.filter((d) => !daySlotSelections[d]);
+        if (missing.length) {
+          showToast("Choose a slot for: " + missing.join(", "), "error");
+          return;
+        }
+        if (behalfMode === "other") {
+          const n = document.getElementById("b-behalf-name").value.trim();
+          if (!n) {
+            document.getElementById("b-behalf-err").classList.add("show");
+            return;
+          }
+        }
+        const behalfName =
+          behalfMode === "other"
+            ? document.getElementById("b-behalf-name").value.trim()
+            : "Inemesit Udoituen";
+        const notes = document.getElementById("b-notes").value.trim();
+        const slots = checkedDays.map((d) => {
+          const itemId = daySlotSelections[d];
+          const item = menuItems.find((x) => x.id === itemId);
+          item.seats = Math.max(0, item.seats - 1);
+          return { menuId: itemId, day: d, slot: item.slot, date: item.date };
+        });
+        const weekKey = getISODate(
+          getMondayOfWeek(new Date(m.isoDate + "T00:00:00")),
+        );
+        myBookings.push({
+          id: Date.now(),
+          menuId: m.id,
+          name: m.name,
+          cat: m.cat,
+          slots,
+          behalf: behalfMode,
+          behalfName,
+          notes,
+          weekKey,
+        });
+        slots.forEach((s) => {
+          staffBookings.unshift({
+            name: behalfName,
+            menu: m.name,
+            cat: m.cat,
+            slot: s.slot,
+            day: s.day,
+            date: s.date,
+            behalf: behalfMode === "other" ? "Yes" : "No",
+            bookedBy: "Inemesit Udoituen",
+          });
+        });
+        updateBadge();
+        closeBookingDialog();
+        renderMenuGrid();
+        showToast(
+          slots.length > 1
+            ? `${slots.length} meals booked${behalfMode === "other" ? " for " + behalfName : ""}! 🎉`
+            : `Booked for ${slots[0].day}${behalfMode === "other" ? " (" + behalfName + ")" : ""}! 🎉`,
+          "success",
+        );
+      }
+
+      /* ═══ MY BOOKINGS ═══ */
+      function updateBadge() {
+        const n = myBookings.length;
+        const b = document.getElementById("my-badge");
+        b.textContent = n || "";
+        b.style.display = n ? "" : "none";
+      }
+      function renderMyBookings() {
+        const list = document.getElementById("my-booking-list");
+        document.getElementById("my-count-label").textContent =
+          myBookings.length +
+          " booking group" +
+          (myBookings.length !== 1 ? "s" : "") +
+          " this week";
+        if (!myBookings.length) {
+          list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-bookmark"></i><h3>No bookings yet</h3><p>Browse the menu to reserve your seat.</p></div>`;
+          return;
+        }
+        list.innerHTML = myBookings
+          .map(
+            (b) => `
+    <article class="booking-item is-cop">
+      <div class="booking-emoji">${getEmoji(b.name)}</div>
+      <div class="booking-info">
+        <h3 class="booking-title">${b.name}</h3>
+        <div class="booking-chips">
+          ${b.slots.map((s) => `<span class="meta-chip"><i class="fa-regular fa-calendar" aria-hidden="true"></i>${s.day} · ${s.slot.replace(" - ", " – ")}</span>`).join("")}
+          <span class="meta-chip"><i class="fa-solid fa-tag" aria-hidden="true"></i>${b.cat}</span>
+        </div>
+        ${b.behalf === "other" ? `<p class="booking-behalf">On behalf of <strong>${b.behalfName}</strong></p>` : ""}
+        ${b.notes ? `<p class="booking-behalf"><em>${b.notes}</em></p>` : ""}
+      </div>
+      <div class="booking-actions">
+        <span class="status-badge status-confirmed">Confirmed</span>
+        <button class="btn btn-sm btn-danger btn-icon" onclick="cancelBooking(${b.id})" aria-label="Cancel booking">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </article>`,
+          )
+          .join("");
+      }
+      function cancelBooking(id) {
+        const idx = myBookings.findIndex((b) => b.id === id);
+        if (idx === -1) return;
+        const b = myBookings[idx];
+        b.slots.forEach((s) => {
+          const item = menuItems.find((x) => x.id === s.menuId);
+          if (item) item.seats = Math.min(item.seats + 1, item.total);
+          const si = staffBookings.findIndex(
+            (x) =>
+              x.menu === b.name &&
+              x.slot === s.slot &&
+              x.day === s.day &&
+              x.name === b.behalfName,
+          );
+          if (si > -1) staffBookings.splice(si, 1);
+        });
+        myBookings.splice(idx, 1);
+        updateBadge();
+        renderMyBookings();
+        renderMenuGrid();
+        showToast("Booking cancelled.");
+      }
+      function exportMyBookings() {
+        const rows = myBookings.flatMap((b) =>
+          b.slots.map((s) => ({
+            Name: b.behalfName,
+            Menu: b.name,
+            Category: b.cat,
+            Slot: s.slot,
+            Day: s.day,
+            Date: s.date,
+            Type: b.behalf === "other" ? "On behalf" : "Self",
+          })),
+        );
+        dlCSV(
+          rows,
+          ["Name", "Menu", "Category", "Slot", "Day", "Date", "Type"],
+          "my-bookings.csv",
+        );
+      }
+
+      /* ═══ STAFF BOOKINGS ═══ */
+      function renderStaffStats() {
+        const total = staffBookings.length;
+        const today = staffBookings.filter((s) => s.day === TODAY_STR).length;
+        const names = new Set(staffBookings.map((s) => s.name)).size;
+        const behalf = staffBookings.filter((s) => s.behalf === "Yes").length;
+        document.getElementById("staff-stats").innerHTML = [
+          { l: "Total bookings", v: total, s: "This week", ac: false },
+          { l: "Today (" + TODAY_STR + ")", v: today, s: "Active", ac: true },
+          { l: "Staff booked", v: names, s: "Unique", ac: false },
+          { l: "On behalf", v: behalf, s: "Proxy", ac: false },
+        ]
+          .map(
+            (
+              x,
+            ) => `<div class="stat-card${x.ac ? " accent" : ""}" role="listitem">
+    <div class="stat-label">${x.l}</div>
+    <div class="stat-value">${x.v}</div>
+    <div class="stat-sub">${x.s}</div>
+  </div>`,
+          )
+          .join("");
+      }
+      function renderStaffTable() {
+        const day = document.getElementById("sf-day").value;
+        const cat = document.getElementById("sf-cat").value;
+        const slot = document.getElementById("sf-slot").value;
+        const behalf = document.getElementById("sf-behalf").value;
+        let rows = staffBookings.filter((s) => {
+          if (day && s.day !== day) return false;
+          if (cat && s.cat !== cat) return false;
+          if (slot && s.slot !== slot) return false;
+          if (behalf && s.behalf !== behalf) return false;
+          return true;
+        });
+        rows = [...rows].sort((a, b) => {
+          const av = (a[staffSortKey] || "").toString().toLowerCase();
+          const bv = (b[staffSortKey] || "").toString().toLowerCase();
+          return av < bv ? -staffSortDir : av > bv ? staffSortDir : 0;
+        });
+        document.getElementById("staff-count").textContent =
+          "Record count: " + rows.length;
+        const tbody = document.getElementById("staff-tbody");
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--t3)">No records match the filters.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows
+          .map(
+            (r) => `<tr>
+    <td><strong>${r.name}</strong></td>
+    <td>${r.menu}</td>
+    <td>${r.cat}</td>
+    <td>${r.slot.replace(" - ", " – ")}</td>
+    <td>${r.day}</td>
+    <td>${r.date}</td>
+    <td><span class="behalf-badge ${r.behalf === "Yes" ? "behalf-other" : "behalf-self"}">${r.behalf === "Yes" ? "On behalf" : "Self"}</span></td>
+  </tr>`,
+          )
+          .join("");
+      }
+      function sortStaff(key) {
+        if (staffSortKey === key) staffSortDir *= -1;
+        else {
+          staffSortKey = key;
+          staffSortDir = 1;
+        }
+        renderStaffTable();
+      }
+      function resetStaffFilters() {
+        ["sf-day", "sf-cat", "sf-slot", "sf-behalf"].forEach(
+          (id) => (document.getElementById(id).value = ""),
+        );
+        renderStaffTable();
+      }
+      function exportCSV() {
+        dlCSV(
+          staffBookings,
+          ["Name", "Menu", "Category", "Slot", "Day", "Date", "Behalf"],
+          "staff-bookings.csv",
+          (r) => [
+            r.name,
+            r.menu,
+            r.cat,
+            r.slot,
+            r.day,
+            r.date,
+            r.behalf === "Yes" ? "On behalf" : "Self",
+          ],
+        );
+      }
+
+      /* ═══ CREATE MENU ═══ */
+      function autoPopulateDay(dateId, dayId) {
+        const v = document.getElementById(dateId).value;
+        if (!v) return;
+        const d = new Date(v + "T00:00:00");
+        document.getElementById(dayId).value = [
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ][d.getDay()];
+      }
+      function prefillLastWeek() {
+        const lastWeekItems = menuItems.filter(
+          (m) => m.isoDate && new Date(m.isoDate + "T00:00:00") < THIS_MONDAY,
+        );
+        if (!lastWeekItems.length) {
+          showToast("No previous week items found.", "error");
+          return;
+        }
+        prefillItems = lastWeekItems.map((m) => {
+          const newDate = addDays(new Date(m.isoDate + "T00:00:00"), 7);
+          const newIso = getISODate(newDate);
+          const dateStr = newDate.toLocaleDateString("en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          });
+          const dayName = [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+          ][newDate.getDay()];
+          return {
+            ...m,
+            id: null,
+            isoDate: newIso,
+            date: dateStr,
+            day: dayName,
+            seats: m.total,
+          };
+        });
+        const banner = document.getElementById("prefill-banner");
+        const listEl = document.getElementById("prefill-list");
+        banner.classList.add("show");
+        document.getElementById("prefill-banner-msg").textContent =
+          prefillItems.length +
+          ' items loaded. Adjust dates and slots, then click "Add all".';
+        listEl.style.display = "block";
+        listEl.innerHTML = prefillItems
+          .map(
+            (p, i) => `
+    <div class="prefill-item" id="pi-${i}">
+      <div>
+        <div class="prefill-item-name">${getEmoji(p.name)} ${p.name}</div>
+        <div class="prefill-item-meta">${p.cat} · ${p.day}</div>
+        <div class="prefill-controls">
+          <input type="date" value="${p.isoDate}" onchange="updatePrefillDate(${i},this.value)">
+          <select onchange="prefillItems[${i}].slot=this.value">
+            <option ${p.slot === "12:00 - 12:30" ? "selected" : ""}>12:00 - 12:30</option>
+            <option ${p.slot === "12:30 - 1:00" ? "selected" : ""}>12:30 - 1:00</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-danger btn-icon" onclick="removePrefillItem(${i})" aria-label="Remove">
+        <i class="fa-solid fa-xmark" style="font-size:11px"></i>
+      </button>
+    </div>`,
+          )
+          .join("");
+        showToast(
+          "Last week loaded. Adjust dates then click Add all.",
+          "success",
+        );
+      }
+      function updatePrefillDate(i, val) {
+        if (!val) return;
+        const d = new Date(val + "T00:00:00");
+        prefillItems[i].isoDate = val;
+        prefillItems[i].date = d.toLocaleDateString("en-US", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        prefillItems[i].day = [
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ][d.getDay()];
+        const meta = document.querySelector(`#pi-${i} .prefill-item-meta`);
+        if (meta)
+          meta.textContent = prefillItems[i].cat + " · " + prefillItems[i].day;
+      }
+      function removePrefillItem(i) {
+        prefillItems.splice(i, 1);
+        const el = document.getElementById("pi-" + i);
+        if (el) el.remove();
+        if (!prefillItems.length) clearPrefill();
+      }
+      function addAllPrefill() {
+        let added = 0;
+        prefillItems.forEach((p) => {
+          const newId = menuItems.length
+            ? Math.max(...menuItems.map((x) => x.id)) + 1
+            : 1;
+          menuItems.unshift({ ...p, id: newId });
+          added++;
+        });
+        clearPrefill();
+        renderCreateTable();
+        renderMenuGrid();
+        showToast(added + " item(s) added.", "success");
+      }
+      function clearPrefill() {
+        prefillItems = [];
+        document.getElementById("prefill-banner").classList.remove("show");
+        document.getElementById("prefill-list").style.display = "none";
+        document.getElementById("prefill-list").innerHTML = "";
+      }
+      function addMenuItem(e) {
+        e && e.preventDefault();
+        const name = document.getElementById("cm-name").value.trim();
+        const dateVal = document.getElementById("cm-date").value;
+        let valid = true;
+        ["cm-name-err", "cm-date-err"].forEach((id) =>
+          document.getElementById(id).classList.remove("show"),
+        );
+        if (!name) {
+          document
+            .getElementById("cm-name")
+            .setAttribute("aria-invalid", "true");
+          document.getElementById("cm-name-err").classList.add("show");
+          valid = false;
+        }
+        if (!dateVal) {
+          document
+            .getElementById("cm-date")
+            .setAttribute("aria-invalid", "true");
+          document.getElementById("cm-date-err").classList.add("show");
+          valid = false;
+        }
+        if (!valid) return;
+        const d = new Date(dateVal + "T00:00:00");
+        const dateStr = d.toLocaleDateString("en-US", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        const dayName = [
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ][d.getDay()];
+        const seats = parseInt(document.getElementById("cm-seats").value) || 30;
+        const newId = menuItems.length
+          ? Math.max(...menuItems.map((m) => m.id)) + 1
+          : 1;
+        menuItems.unshift({
+          id: newId,
+          cat: document.getElementById("cm-cat").value,
+          name,
+          date: dateStr,
+          isoDate: dateVal,
+          day: dayName,
+          slot: document.getElementById("cm-slot").value,
+          seats,
+          total: seats,
+        });
+        renderCreateTable();
+        renderMenuGrid();
+        clearMenuForm();
+        showToast("Menu item added.", "success");
+      }
+      function clearMenuForm() {
+        document.getElementById("create-menu-form").reset();
+        ["cm-name-err", "cm-date-err"].forEach((id) =>
+          document.getElementById(id).classList.remove("show"),
+        );
+        document.getElementById("cm-day").value = "";
+        document.getElementById("cm-date").value = getISODate(TODAY);
+        autoPopulateDay("cm-date", "cm-day");
+      }
+      function deleteMenuItem(id) {
+        const idx = menuItems.findIndex((m) => m.id === id);
+        if (idx > -1) {
+          menuItems.splice(idx, 1);
+          renderCreateTable();
+          renderMenuGrid();
+          showToast("Item removed.");
+        }
+      }
+      function renderCreateTable() {
+        const q = (
+          document.getElementById("cm-search").value || ""
+        ).toLowerCase();
+        const items = menuItems.filter(
+          (m) => !q || m.name.toLowerCase().includes(q),
+        );
+        document.getElementById("cm-count").textContent =
+          "Record count: " + items.length;
+        const tbody = document.getElementById("cm-tbody");
+        if (!items.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--t3)">No menu items yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = items
+          .map(
+            (m) => `<tr>
+    <td>${m.cat}</td>
+    <td>${getEmoji(m.name)} ${m.name}</td>
+    <td style="white-space:nowrap">${m.date}</td>
+    <td>${m.day}</td>
+    <td>${m.slot.replace(" - ", " – ")}</td>
+    <td>${m.seats}/${m.total}</td>
+    <td><button class="btn btn-sm btn-danger btn-icon" onclick="deleteMenuItem(${m.id})" aria-label="Remove ${m.name}"><i class="fa-solid fa-trash-can" style="font-size:11px"></i></button></td>
+  </tr>`,
+          )
+          .join("");
+      }
+      function exportMenuCSV() {
+        dlCSV(
+          menuItems,
+          ["Category", "Menu", "Date", "Day", "Slot", "Seats", "Total"],
+          "menu.csv",
+          (m) => [m.cat, m.name, m.date, m.day, m.slot, m.seats, m.total],
+        );
+      }
+
+      /* ═══ CSV ═══ */
+      function dlCSV(rows, headers, filename, mapper) {
+        const m =
+          mapper ||
+          ((r) => headers.map((h) => r[h.toLowerCase()] || r[h] || ""));
+        const csv = [
+          headers.join(","),
+          ...rows.map((r) =>
+            m(r)
+              .map((v) => '"' + (v || "") + '"')
+              .join(","),
+          ),
+        ].join("\n");
+        const a = document.createElement("a");
+        a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+        a.download = filename;
+        a.click();
+        showToast("Exported: " + filename, "success");
+      }
+
+      /* ═══ TOAST ═══ */
+      let toastTimer = null;
+      function showToast(msg, type = "") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = "toast" + (type ? " " + type : "") + " show";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+      }
+
+      /* ═══ DIALOG BACKDROP ═══ */
+      ["booking-dialog", "survey-dialog"].forEach((id) => {
+        const d = document.getElementById(id);
+        d.addEventListener("click", function (e) {
+          const r = this.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          ) {
+            if (id === "booking-dialog") closeBookingDialog();
+            else closeSurveyDialog();
+          }
+        });
+        d.addEventListener("cancel", (e) => {
+          e.preventDefault();
+          if (id === "booking-dialog") closeBookingDialog();
+          else closeSurveyDialog();
+        });
+      });
+
+      /* ═══ INIT ═══ */
+      function init() {
+        document.getElementById("today-label").textContent =
+          TODAY.toLocaleDateString("en-GB", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+          });
+        document.getElementById("cm-date").value = getISODate(TODAY);
+        autoPopulateDay("cm-date", "cm-day");
+        buildDayStrip();
+        renderMenuGrid();
+      }
+      init();
+    </script>
+  </body>
+</html>

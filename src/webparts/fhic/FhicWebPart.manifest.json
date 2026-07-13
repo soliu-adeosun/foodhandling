@@ -3,6 +3,7 @@
   "id": "898a9535-f210-4848-b48d-4039251ad396",
   "alias": "FhicWebPart",
   "componentType": "WebPart",
+  "supportsFullBleed": true,
 
   // The "*" signifies that the version should be taken from the package.json
   "version": "*",
