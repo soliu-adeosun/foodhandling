@@ -71,6 +71,9 @@ MainApplication.NewRequestComponent.saveDataToList = function () {
 	if ($spcontext.checkPassedValidation()) {
 		formData = MainApplication.NewRequestComponent.getFoodInspectionData();
 		formData.RequestCreated = $spcontext.serverDate();
+		formData.InitiatorName = CurrentUserProperties.title;
+    	formData.InitiatorEmailAddress = CurrentUserProperties.login;
+    	formData.HOD = SP.FieldUserValue.fromUser(MainApplication.staffDetails[formData.InitiatorEmailAddress].HodEmail);
 		// formData.Title = formData.ManagementRepEmail;
 
 		// var dateCreatedCode = $spcontext.stringnifyDate({
@@ -83,8 +86,8 @@ MainApplication.NewRequestComponent.saveDataToList = function () {
 
 		formData.WeekNumber = MainApplication.NewRequestComponent.getWeekNumber(inspectionDate);
 		formData.WeekNumber = Number(formData.WeekNumber);
-		formData.Year = $spcontext.serverDate().getFullYear();
-		formData.Month = $spcontext.serverDate().getMonth();
+		formData.Year = inspectionDate.getFullYear();
+		formData.Month = inspectionDate.getMonth();
 		formData = { ...formData, ...metaForm };
 
 		console.log("Form Data to be submitted:", formData);
@@ -107,8 +110,7 @@ MainApplication.NewRequestComponent.proceedToList = function (formData) {
 		AppRequest.requestDetails = formData;
 		AppRequest.requestDetails.WorkflowRequestID = updateObj.WorkflowRequestID;
 		updateObj.Title = updateObj.WorkflowRequestID;
-		
-		updateObj.Year = $spcontext.serverDate().getFullYear();
+
 		updateObj.LastTimeItemModifiedByWorklow = $spcontext.serverDate();
 		updateObj.SLA_COUNT_UPDATED = "No";
 
