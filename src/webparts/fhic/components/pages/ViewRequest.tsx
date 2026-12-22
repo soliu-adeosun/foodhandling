@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 require("viewrequest");
 
-export default class NewRequest extends React.Component<{}, {}> {
+export default class ViewRequest extends React.Component<{}, {}> {
   public render(): React.ReactElement {
     return (
       <div className="form-card">
@@ -52,6 +52,50 @@ export default class NewRequest extends React.Component<{}, {}> {
                 speed-bind-class="MetaData"
                 readOnly
               />
+            </div>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Initiator</label>
+                <input
+                  className="form-input"
+                  type="text"
+                  speed-bind="InitiatorName"
+                  speed-bind-class="MetaData"
+                  readOnly
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Approval Status</label>
+                <input
+                  className="form-input"
+                  type="text"
+                  speed-bind="Approval_Status"
+                  speed-bind-class="MetaData"
+                  readOnly
+                />
+              </div>
+            </div>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Current Approver</label>
+                <input
+                  className="form-input"
+                  type="text"
+                  speed-bind="Current_Approver"
+                  speed-bind-class="MetaData"
+                  readOnly
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Request ID</label>
+                <input
+                  className="form-input"
+                  type="text"
+                  speed-bind="WorkflowRequestID"
+                  speed-bind-class="MetaData"
+                  readOnly
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -657,25 +701,86 @@ export default class NewRequest extends React.Component<{}, {}> {
               </label>
             </div>
           </fieldset>
+          
+        </div>
+
+        <div id="food-inspection-form" style={{ marginTop: "20px" }}>
+          <div className="form-group">
+              <label className="form-label" htmlFor="fh-comments">
+                Comments / Recommendations
+              </label>
+              <textarea
+                className="form-input"
+                id="fh-comments"
+                rows={4}
+                placeholder="Add any comments or recommendations from the inspection..."
+                speed-bind="OverallComments"
+                defaultValue={""}
+                readOnly
+              />
+            </div>
+        </div>
+
+        <div id="commentBox" style={{ marginTop: "20px" }}>
           <div className="form-group">
             <label className="form-label" htmlFor="fh-comments">
-              Comments / Recommendations
+              Comments (Line Manager)
             </label>
             <textarea
               className="form-input"
-              id="fh-comments"
               rows={4}
-              placeholder="Add any comments or recommendations from the inspection..."
-              speed-bind="OverallComments"
+              id="approvercomment"
+              speed-bind="ApproverComment"
               defaultValue={""}
-              readOnly
             />
           </div>
-          <div className="form-actions">
+        </div>
+
+          <div className="form-actions" style={{ marginTop: "20px" }}>
             <Link to="/" className="btn btn-ghost">
               Back
             </Link>
           </div>
+
+        <div className="row mt-3" style={{ marginTop: "20px" }}>
+          <h3>Audit Trail</h3>
+          <table className="w-full table-mobile">
+            <thead className="border-b border-gray-200">
+              <tr>
+                <th
+                  className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-blue-600 uppercase tracking-wider"
+                  scope="col"
+                >
+                  Name
+                </th>
+                <th
+                  className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-blue-600 uppercase tracking-wider"
+                  scope="col"
+                >
+                  Stage
+                </th>
+                <th
+                  className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-blue-600 uppercase tracking-wider"
+                  scope="col"
+                >
+                  Action
+                </th>
+                <th
+                  className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-blue-600 uppercase tracking-wider"
+                  scope="col"
+                >
+                  Comment
+                </th>
+                <th
+                  className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-blue-600 uppercase tracking-wider"
+                  scope="col"
+                >
+                  Action Time
+                </th>
+              </tr>
+            </thead>
+            <tbody id="logs"></tbody>
+          </table>
         </div>
       </div>
     );

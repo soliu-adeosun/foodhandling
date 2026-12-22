@@ -1,356 +1,297 @@
 loadApproveRequestComponent = function () {
-	if (MainApplication.cachedState.mode) {
-		whenApproveRequestDependeciesLoaded();
-	} else {
-		MainApplication.cachedState.pageStateCall = loadApproveRequestComponent;
-	}
+  if (MainApplication.cachedState.mode) {
+    whenApproveRequestDependeciesLoaded();
+  } else {
+    setTimeout(function () {
+      MainApplication.cachedState.pageStateCall = loadApproveRequestComponent;
+    }, 1000);
+  }
 };
 
 var AppRequest;
 var customWorkflowEngine;
 
+MainApplication.ApproveRequestComponent =
+  MainApplication.ApproveRequestComponent || {};
+
 MainApplication.ApproveRequestComponent.ApplicationDetails = function () {
-	this.url = window.location.href;
-	this.itemId = null;
-	this.requestDetails = {};
-	this.Attachments = [];
-	this.FileUrls = {};
-	this.FolderUrl = "";
-	this.AttachmentLoader = {};
-	this.messageTemplate = {};
-	this.feedback = false;
-	this.approverComment = "";
-	this.transactionHistory = [];
-	this.defaultStage = "AA1";
-	this.returned = false;
-	this.messageType = "standard";
-	this.documentsToUpdate = {};
-	this.mode = null;
+  this.url = window.location.href;
+  this.itemId = null;
+  this.mode = null;
+  this.requestDetails = {};
+  this.transactionHistory = [];
+  this.defaultStage = "AA0";
+  this.comment = "";
+  this.actionTaken = "";
 };
 
-whenApproveRequestDependeciesLoaded = function () {
-	globalDefinitions.callLoader();
-	// globalDefinitions.extendStages();
-	$spcontext.assignAttributes();
+function whenApproveRequestDependeciesLoaded() {
+  $spcontext.assignAttributes();
+  globalDefinitions.callLoader();
+  globalDefinitions.extendStages();
 
-	$spcontext.filesDictionary = {};
+  AppRequest = new MainApplication.ApproveRequestComponent.ApplicationDetails();
+  AppRequest.itemId =
+    $spcontext.getParameterByName("itemid", window.location.href) ||
+    $spcontext.getParameterByName("itemId", window.location.href);
 
-	AppRequest = new MainApplication.ApproveRequestComponent.ApplicationDetails();
-	globalDefinitions.extendStages();
-	customWorkflowEngine = new WorkflowManagerEngine(CurrentUserProperties);
-	globalDefinitions.SetWorkflowRouting(customWorkflowEngine);
-	AppRequest.itemId = $spcontext.getParameterByName("itemid", window.location.href);
-	AppRequest.mode = $spcontext.getParameterByName("mode", window.location.href);
+  customWorkflowEngine = new WorkflowManagerEngine(CurrentUserProperties);
+  globalDefinitions.SetWorkflowRouting(customWorkflowEngine);
 
-	$spcontext.filesDictionary = {};
-
-	$spcontext.validationProperties.text.extend["Comment"] = function (field) {
+  $spcontext.validationProperties.text.extend["ApproverComment"] = function (field) {
 		var passed = false;
 		if ((field.trim() !== "" && (AppRequest.actionTaken === globalDefinitions.stageDefinitions.decline || AppRequest.actionTaken === globalDefinitions.stageDefinitions.correction || AppRequest.actionTaken === "Revise")) || AppRequest.actionTaken === globalDefinitions.stageDefinitions.approve)
 			passed = true;
 		return passed;
 	};
-	
+
 	$spcontext.applyValidationEvents();
-	MainApplication.ApproveRequestComponent.recoverListData();
-	// setTimeout(function () {
-	// 	globalDefinitions.closeLoader();
-	// }, 2000);
-};
+  if (AppRequest.itemId !== null && AppRequest.itemId !== "") {
+    MainApplication.ApproveRequestComponent.recoverListData();
+  } else {
+    MainApplication.notyf.error("Invalid Request...");
+    $spcontext.redirect("#/", false);
+    globalDefinitions.closeLoader();
+  }
+}
 
 MainApplication.ApproveRequestComponent.recoverListData = function () {
-	if (AppRequest.itemId !== null && AppRequest.itemId !== "") {
-		var query = rdcRoot.camlBuilder([
-			{
-				rowlimit: 1,
-			},
+  var query = fhicContext.camlBuilder([
+    { rowlimit: 1 },
+    {
+      operator: "Eq",
+      field: "WorkflowRequestID",
+      type: "Text",
+      val: AppRequest.itemId,
+    },
+  ]);
 
-			{
-				operator: "Eq",
-				field: "WorkflowRequestID",
-				type: "Text",
-				val: AppRequest.itemId,
-			},
-			{
-			    operator: 'Eq',
-			    field: 'Approval_Status',
-			    type: 'Text',
-			    val: globalDefinitions.stageDefinitions.pending
-			}
-		]);
+  var extraProperties = [
+    "ID",
+    "Title",
+    "DOI",
+    "TOI",
+    "Location",
+    "OverallComments",
+    "WeekNumber",
+    "Month",
+    "Year",
+    "ReturnForCorrection",
+    "Transaction_History",
+    "InitiatorEmailAddress",
+    "InitiatorName",
+    "Current_Approver",
+    "Current_Approver_Code",
+    "Approval_Status",
+    "WorkflowRequestID",
+    "PendingUserLogin",
+    "PendingUserEmail",
+    "StaffMedicallyFit",
+    "StaffWearingProtectiveClothing",
+    "WashingHandBasinsClean",
+    "StaffToiletsClean",
+    "KitchenUtensilsClean",
+    "FoodContactSurfacesClean",
+    "ReadyToEatFoodSeparated",
+    "FoodCovered",
+    "FoodStoreClean",
+    "DryFoodProperlyStored",
+    "SeparateCuttingBoards",
+    "BeefPoultryFullyCooked",
+    "PremisesPestFree",
+    "DoorsWindowsHaveNets",
+    "FoodProtectedFromPests",
+    "UnfitFoodLabeled",
+    "WasteStoredCorrectly",
+    "FoodWasteStoredOutsideCorrectly",
+    "RefuseAreaClean",
+    "ApproverComment",
+  ];
 
-		var extraProperties = [
-			"ID",
-			"Title",
-			"WorkflowRequestID",
-			"Current_Approver",
-			"Current_Approver_Code",
-			"Approval_Status",
-			"Created",
-			"InitiatorEmailAddress",
-			"InitiatorLogin",
-			"Transaction_History",
-			"ReturnForCorrection",
-			"Modified",
-			"PendingUserEmail",
-			"PendingUserLogin",
-			"Attachment_Folder",
-			"AttachmentURL",
-			"Author",
-			"ISOClause",
-			"HOD",
-			"EmployeeEmail",
-			"Year",
-			"RevisionDate",
-			"HODEmail"
-		];
+  fhicContext.getListToControl(
+    globalDefinitions.stageDefinitions.listname,
+    query,
+    extraProperties,
+    function (listProperties) {
+      if ($.isEmptyObject(listProperties)) {
+        MainApplication.notyf.error("Request does not exist...");
+        $spcontext.redirect("#/", false);
+        globalDefinitions.closeLoader();
+        return;
+      }
 
-		rdcRoot.getListToControl(globalDefinitions.stageDefinitions.listname, query, extraProperties, function (listProperties) {
-			if ($.isEmptyObject(listProperties)) {
-				MainApplication.notyf.error("Request is not pending approval...");
-				$spcontext.redirect("#/", false);
-				globalDefinitions.closeLoader();
-			} else {
-				customWorkflowEngine.routeEngine(customWorkflowEngine).updateRoutesinFlow(listProperties, function (resolved) {
-					customWorkflowEngine.routeEngine(customWorkflowEngine).PageSecurity(customWorkflowEngine.stages.securityModeTask, listProperties.Current_Approver, listProperties.Approval_Status, function (error) {
-						// if (MainApplication.configuredTaskMembers[listProperties.Current_Approver].belongs) {
+      AppRequest.requestDetails = listProperties;
 
-							if (typeof error === "undefined") {
-								listProperties.Created = $spcontext.stringnifyDate({
-									value: listProperties.Created,
-								});
+      if (listProperties.DOI) {
+        listProperties.DOI = $spcontext.stringnifyDate({
+          value: listProperties.DOI,
+          includeTime: false,
+          format: "dd/mm/yy",
+        });
+      }
 
-								listProperties.RevisionDate = $spcontext.stringnifyDate({
-									value: listProperties.RevisionDate,
-									includeTime: false,
-									format: "dd/mm/yy",
-								});
+	  listProperties.Transaction_History =
+              $spcontext.JSONToObject(
+              listProperties.Transaction_History,
+            );
 
-								listProperties.Transaction_History = $spcontext.JSONToObject(listProperties.Transaction_History);
-								listProperties.AttachmentURL = $spcontext.JSONToObject(listProperties.AttachmentURL, "object");
+			if (listProperties.Transaction_History.length !== 0) {
+              $("#transaction-history").show();
+              globalDefinitions.displayHistory(listProperties.Transaction_History);
+            }
+      $spcontext.htmlBind(listProperties);
+      MainApplication.ApproveRequestComponent.renderChecklist(listProperties);
 
-								AppRequest.FolderUrl = listProperties.Attachment_Folder;
-								AppRequest.FileUrls = $spcontext.deferenceObject(listProperties.AttachmentURL);
-
-								for (var file in AppRequest.FileUrls) {
-									$spcontext.filesDictionary[file] = { files: AppRequest.FileUrls[file] };
-								}
-
-								// AppRequest.FileUrls = $spcontext.deferenceObject(listProperties.AttachmentURL);
-
-								if (listProperties.Transaction_History.length !== 0) {
-									$("#transaction-history").show();
-									globalDefinitions.displayHistory(listProperties.Transaction_History);
-								}
-
-								// if (listProperties.Current_Approver !== "Employee" && listProperties.Current_Approver_Code !== "AA1") {
-								// 	listProperties.Comment = "";
-								// }
-
-								if (listProperties.Current_Approver === "HOD"){
-									$("#actorSection").append(`
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											HOD SECTION
-										</h2>
-									`);
-									// display Employee Section
-									// display HOD Section
-								} else if (listProperties.Current_Approver === "Management Rep") {
-									// display Employee Section
-									// display HOD Section
-									// display Management Section
-									$("#actorSection").append(`
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											HOD SECTION
-										</h2>
-										<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-											<div class="mt-2">
-												<label class="block text-sm font-medium text-blue-600 mb-2">Status</label>
-												<input readOnly type="text" placeholder="Enter text here..." class="w-full px-3 sm:px-4 py-2 sm:py-3  placeholder-slate-400  focus:ring-2 focus:ring-primary-500  transition-all text-sm sm:text-base" value="HOD has approved" />
-											</div>
-										</div>
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											MANAGEMENT REP. SECTION
-										</h2>
-									`);
-								} else if (listProperties.Current_Approver === "CEO") {
-									// display Employee Section
-									// display HOD Section
-									// display Management Section
-									// display CEO Section
-									$("#actorSection").append(`
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											HOD SECTION
-										</h2>
-										<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-											<div class="mt-2">
-												<label class="block text-sm font-medium text-blue-600 mb-2">Status</label>
-												<input readOnly type="text" placeholder="Enter text here..." class="w-full px-3 sm:px-4 py-2 sm:py-3  placeholder-slate-400  focus:ring-2 focus:ring-primary-500  transition-all text-sm sm:text-base" value="HOD has approved" />
-											</div>
-										</div>
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											MANAGEMENT REP. SECTION
-										</h2>
-										<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-											<div class="mt-2">
-												<label class="block text-sm font-medium text-blue-600 mb-2">Status</label>
-												<input readOnly type="text" placeholder="Enter text here..." class="w-full px-3 sm:px-4 py-2 sm:py-3  placeholder-slate-400  focus:ring-2 focus:ring-primary-500  transition-all text-sm sm:text-base" value="Management Rep has Reviewed" />
-											</div>
-										</div>
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											EXECUTIVE MANAGEMENT SECTION
-										</h2>
-									`);
-								}
-
-								AppRequest.requestDetails = listProperties;
-
-								$spcontext.htmlBind(listProperties);
-
-								// if (AppRequest.requestDetails.Current_Approver !== 'Employee'){
-								$spcontext.attachmentLinkBind(listProperties.AttachmentURL);
-								// }
-
-								setTimeout(function () {
-									globalDefinitions.closeLoader();
-								}, 2000);
-							} else {
-								globalDefinitions.HandlerError("You are not allowed to access this request");
-								globalDefinitions.AuditLogManager_SaveLog({
-									Action: `Unauthorized action on Audit Management ${listProperties.WorkflowRequestID}`,
-									Message: "User is not allowed to act on this request",
-								});
-								setTimeout(function () {
-									globalDefinitions.closeLoader();
-								}, 1000);
-								$spcontext.redirect("#/", false);
-							}
-
-						// }
-					}); //commented here
-				}); //commented here
-			}
-		});
-	} else {
-		globalDefinitions.closeLoader();
-		MainApplication.notyf.error("Invalid Request...");
-		$spcontext.redirect("#/", false);
-	}
+      globalDefinitions.closeLoader();
+    },
+  );
 };
 
-MainApplication.ApproveRequestComponent.confirmSubmit = function (actionTaken) {
-	$("#confirmModal").modal("show");
-	AppRequest.actionTaken = actionTaken;
-	MainApplication.confirmAction = MainApplication.ApproveRequestComponent.actionConfirmed;
+MainApplication.ApproveRequestComponent.renderChecklist = function (
+  listProperties,
+) {
+  var container = document.getElementById("approve-checklist");
+  if (!container) return;
+
+  var fields = [
+    ["StaffMedicallyFit", "Are staff medically fit for work?"],
+    [
+      "StaffWearingProtectiveClothing",
+      "Are staff wearing clean, suitable and protective clothing?",
+    ],
+    ["WashingHandBasinsClean", "Are washing hand basins clean?"],
+    ["StaffToiletsClean", "Are staff toilets & changing facilities clean?"],
+    ["KitchenUtensilsClean", "Is kitchen utensil kept in a clean condition?"],
+    ["FoodContactSurfacesClean", "Are food & hand contact surfaces clean?"],
+    [
+      "ReadyToEatFoodSeparated",
+      "Are ready-to-eat foods stored separately from raw food?",
+    ],
+    ["FoodCovered", "Are foods in fridges/freezers covered?"],
+    ["FoodStoreClean", "Are food stores clean & tidy?"],
+    ["DryFoodProperlyStored", "Are dried food stuff stored properly?"],
+    [
+      "SeparateCuttingBoards",
+      "Are cutting boards separate for raw meat and other items?",
+    ],
+    ["BeefPoultryFullyCooked", "Is beef/poultry fully cooked?"],
+    ["PremisesPestFree", "Are premises pest proof & free from pests?"],
+    ["DoorsWindowsHaveNets", "Are external doors/windows fitted with nets?"],
+    ["FoodProtectedFromPests", "Is food protected from pests?"],
+    ["UnfitFoodLabeled", "Is unfit food clearly labeled & stored separately?"],
+    ["WasteStoredCorrectly", "Is waste stored correctly?"],
+    ["FoodWasteStoredOutsideCorrectly", "Is food waste stored outside correctly?"],
+    ["RefuseAreaClean", "Is the refuse area kept clean?"],
+  ];
+
+  var html = "<tbody>";
+  fields.forEach(function (pair, index) {
+    var key = pair[0];
+    var label = pair[1];
+    var val = listProperties[key] || "N/A";
+    var cls = String(val).toLowerCase() === "yes" ? "good" : "bad";
+    html +=
+      "<tr><td>" +
+      (index + 1) +
+      "</td><td style='text-align:left'>" +
+      label +
+      "</td><td><span class='inspection-status " +
+      cls +
+      "'>" +
+      val +
+      "</span></td></tr>";
+  });
+  html += "</tbody>";
+  container.innerHTML =
+    "<thead><tr><th>S/N</th><th>Inspection Item</th><th>Status</th></tr></thead>" +
+    html;
 };
 
-MainApplication.ApproveRequestComponent.actionConfirmed = function () {
-	$("#confirmModal").modal("hide");
-	MainApplication.ApproveRequestComponent.saveDataToList(AppRequest.actionTaken);
+MainApplication.ApproveRequestComponent.confirmAction = function (actionTaken) {
+  AppRequest.actionTaken = actionTaken;
+  MainApplication.confirmAction = function () {
+    MainApplication.ApproveRequestComponent.saveDataToList(
+      AppRequest.actionTaken,
+    );
+  };
+  $("#confirmModal").modal("show");
 };
 
 MainApplication.ApproveRequestComponent.saveDataToList = function (actionTaken) {
-	globalDefinitions.onActionClicked();
+  globalDefinitions.onActionClicked();
+  var tempData = $spcontext.bind({});
 
-	var tempData = $spcontext.bind({});
+  if ($spcontext.checkPassedValidation()) {
+    var formData = {};
+    AppRequest.comment = $("#approvercomment").val();
+    formData.ApproverComment = AppRequest.comment;
 
-	if ($spcontext.checkPassedValidation()) {
-		// if (CurrentUserProperties.title === AppRequest.requestDetails.EmployeeName) {
-			// var formData = $spcontext.bind({});
-		// } else {
-			var formData = {};
-		// }
-		
+    var historyActionMessage = "";
+    if (actionTaken === "Approved") {
+      historyActionMessage = "Line Manager approved";
+    } else if (actionTaken === "Declined") {
+      historyActionMessage = "Line Manager declined";
+    }
 
-		AppRequest.comment = $("#approvercomment").val();
-		formData.Comment = AppRequest.comment;
+    var historyProp = {
+      stage: AppRequest.requestDetails.Current_Approver,
+      comment: AppRequest.comment,
+      action: historyActionMessage,
+    };
 
+    formData = customWorkflowEngine
+      .routeEngine(customWorkflowEngine)
+      .requestHistoryHandler(
+        formData,
+        AppRequest.requestDetails.Transaction_History,
+        historyProp,
+      );
 
-		// Build custom message for history action
-		let historyActionMessage = "";
+    if (actionTaken === "Approved") {
+      formData = customWorkflowEngine
+        .routeEngine(customWorkflowEngine)
+        .runRouting(
+          formData,
+          AppRequest.requestDetails.Current_Approver_Code,
+          actionTaken,
+        );
+    } else {
+      formData.Current_Approver = "Author";
+      formData.Current_Approver_Code = AppRequest.defaultStage;
+      formData.PendingUserLogin =
+        AppRequest.requestDetails.InitiatorEmailAddress;
+      formData.PendingUserEmail =
+        AppRequest.requestDetails.InitiatorEmailAddress;
+      formData.Approval_Status = "Pending";
+      formData.ReturnForCorrection = "Yes";
+    }
 
-		if (actionTaken === "Approved") {
-			if (AppRequest.requestDetails.Current_Approver === "HOD" && AppRequest.requestDetails.PendingUserEmail === CurrentUserProperties.email) {
-				historyActionMessage = "HOD approved";
-			} else if (AppRequest.requestDetails.Current_Approver === "Management Rep" && MainApplication.configuredTaskMembers[globalDefinitions.stageDefinitions.management].belongs) {
-				historyActionMessage = "Management Rep Reviewed";
-			} else if (AppRequest.requestDetails.Current_Approver === "CEO" && MainApplication.configuredTaskMembers[globalDefinitions.stageDefinitions.ceo].belongs) {
-				historyActionMessage = "Executive management has Approved";
-			} else {
-				// historyActionMessage = "RDC Submitted";
-				MainApplication.notyf.error("You can't act on this request :(...");
-				$spcontext.redirect("#/", false);
-			}
-		} else if (actionTaken === "Declined") {
-			if (AppRequest.requestDetails.Current_Approver === "HOD" && AppRequest.requestDetails.PendingUserEmail === CurrentUserProperties.email) {
-				historyActionMessage = "HOD declined";
-			} else if (AppRequest.requestDetails.Current_Approver === "Management Rep" && MainApplication.configuredTaskMembers[globalDefinitions.stageDefinitions.management].belongs) {
-				historyActionMessage = "Management Rep declined";
-			} else if (AppRequest.requestDetails.Current_Approver === "CEO" && MainApplication.configuredTaskMembers[globalDefinitions.stageDefinitions.ceo].belongs) {
-				historyActionMessage = "Executive management has Declined";
-			} else {
-				// historyActionMessage = "RDC Submitted";
-				MainApplication.notyf.error("You can't act on this request :(...");
-				$spcontext.redirect("#/", false);
-			}
-		}
-
-		var historyProp = {
-			stage: AppRequest.requestDetails.Current_Approver,
-			comment: AppRequest.comment,
-			action: historyActionMessage,
-		};
-
-		formData = customWorkflowEngine.routeEngine(customWorkflowEngine).requestHistoryHandler(formData, AppRequest.requestDetails.Transaction_History, historyProp);
-
-		if (actionTaken === "Approved") {
-			formData = customWorkflowEngine.routeEngine(customWorkflowEngine).runRouting(formData, AppRequest.requestDetails.Current_Approver_Code, actionTaken);
-			if(AppRequest.requestDetails.Current_Approver === "HOD"){
-				formData.RDC_Status = "HOD has approved";
-			} else if(AppRequest.requestDetails.Current_Approver === "Management Rep"){
-				formData.RDC_Status = "Management Rep has Reviewed";
-			} else if(AppRequest.requestDetails.Current_Approver === "CEO"){
-				formData.RDC_Status = "Executive management has Approved";
-			}
-		} else if (actionTaken === "Declined") {
-            formData.Current_Approver = globalDefinitions.stageDefinitions.employee;
-            formData.Current_Approver_Code = AppRequest.defaultStage;
-            formData.PendingUserLogin = AppRequest.requestDetails.EmployeeEmail;
-            formData.PendingUserEmail = AppRequest.requestDetails.EmployeeEmail;
-            formData.Approval_Status = "Declined";
-            formData.ReturnForCorrection = "Yes";
-			if(AppRequest.requestDetails.Current_Approver === "HOD"){
-				formData.RDC_Status = "HOD has declined";
-			} else if(AppRequest.requestDetails.Current_Approver === "Management Rep"){
-				formData.RDC_Status = "Management Rep has declined";
-			} else if(AppRequest.requestDetails.Current_Approver === "CEO"){
-				formData.RDC_Status = "Executive management has declined";
-			} else {
-				formData.RDC_Status = "RDC has been Submitted";
-			}
-        }
-
-		globalDefinitions.onActionCompleted();
-		MainApplication.ApproveRequestComponent.proceedToList(formData);
-	} else {
-		globalDefinitions.HandlerError("", true);
-		globalDefinitions.onActionFailed();
-	}
+    globalDefinitions.onActionCompleted();
+    MainApplication.ApproveRequestComponent.proceedToList(formData);
+  } else {
+    globalDefinitions.HandlerError("", true);
+    globalDefinitions.onActionFailed();
+  }
 };
 
 MainApplication.ApproveRequestComponent.proceedToList = function (formData) {
-	globalDefinitions.callLoader();
+  globalDefinitions.callLoader();
+  formData.ID = AppRequest.requestDetails.ID;
 
-	formData.ID = AppRequest.requestDetails.ID;
-
-	rdcRoot.updateItems([formData], globalDefinitions.stageDefinitions.listname, function () {
-		// AppRequest.requestDetails.Current_Approver = formData.Current_Approver;
-		globalDefinitions.closeLoader();
-		globalDefinitions.HandlerSuccess(`You have successfully taken action on this request`);
-		globalDefinitions.AuditLogManager_SaveLog({
-			Action: `took action on RDC request ${AppRequest.requestDetails.WorkflowRequestID}`,
-		});
-		$spcontext.redirect("#/", false);
-	});		
-	globalDefinitions.closeLoader();
+  fhicContext.updateItems(
+    [formData],
+    globalDefinitions.stageDefinitions.listname,
+    function () {
+      globalDefinitions.closeLoader();
+      globalDefinitions.HandlerSuccess(
+        "You have successfully taken action on this request",
+      );
+      globalDefinitions.AuditLogManager_SaveLog({
+        Action:
+          "took action on Food Inspection " +
+          AppRequest.requestDetails.WorkflowRequestID,
+      });
+      $spcontext.redirect("#/", false);
+    },
+  );
 };

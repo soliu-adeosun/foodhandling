@@ -85,10 +85,19 @@ const GlobalSideNav: React.FC<GlobalSideNavProps> = ({
                         className={`nav-item ${isActive("/") ? "active" : ""}`}
                         aria-current={isActive("/") ? "page" : undefined}
                     >
+                        <i className="fa-solid fa-gauge" aria-hidden="true" />
+                        <span className="nav-label">Dashboard</span>
+                    </Link>
+
+                    <Link
+                        to="/newrequest"
+                        onClick={onClose}
+                        className={`nav-item ${isActive("/newrequest") ? "active" : ""}`}
+                        aria-current={isActive("/newrequest") ? "page" : undefined}
+                    >
                         <i className="fa-solid fa-bowl-food" aria-hidden="true" />
                         <span className="nav-label">New Inspection</span>
                     </Link>
-
 
                     <Link
                         to="/report"
@@ -96,7 +105,7 @@ const GlobalSideNav: React.FC<GlobalSideNavProps> = ({
                         className={`nav-item ${isActive("/report") ? "active" : ""}`}
                         aria-current={isActive("/report") ? "page" : undefined}
                     >
-                        <i className="fa-solid fa-users" aria-hidden="true" />
+                        <i className="fa-solid fa-chart-column" aria-hidden="true" />
                         <span className="nav-label">Report</span>
                     </Link>
                 </nav>

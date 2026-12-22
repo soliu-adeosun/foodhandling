@@ -97,6 +97,7 @@ function MainStartPoint() {
 
 function whenLayoutLoaded() {
   //load view port to enable page to be mobile responsive
+
   $("head").append(`<meta name="viewport" content="width=device-width, initial-scale=1">`);
   //============================================================================================
   $spcontext.loadSPDependencies(
@@ -319,33 +320,46 @@ function whenLayoutLoaded() {
       }
 
       function runGroupChecks() {
-        if (!CurrentUserProperties.email || !configPropertiesRoot.MANAGEMENT) return;
+        if (!CurrentUserProperties.email) return;
 
         $spcontext.isUserMemberOfGroup(
           [
-            configPropertiesRoot.MANAGEMENT.setting,
+            configPropertiesRoot.LINEMANAGER_VI_FI.setting,
             configPropertiesRoot.CEO.setting,
-            configPropertiesRoot.REPORTADMIN.setting,
-            configPropertiesRoot.HOD.setting
+            configPropertiesRoot.REPORTADMIN_VI_FI.setting,
+            configPropertiesRoot.HOD.setting,
           ],
           { email: CurrentUserProperties.email, groupEmails: true },
           function (isUserMember, groupUserProperties) {
             MainApplication.isUserAnActor = isUserMember || false;
             MainApplication.configuredTaskMembers = groupUserProperties || {};
 
-            const isInHOD = groupUserProperties[configPropertiesRoot.HOD.setting]?.belongs || false;
-            const isInManagement = groupUserProperties[configPropertiesRoot.MANAGEMENT.setting]?.belongs || false; // adjust key if needed
-            const isInCEO = groupUserProperties[configPropertiesRoot.CEO.setting]?.belongs || false; // adjust key
-            const isInReportAdmin = groupUserProperties[configPropertiesRoot.REPORTADMIN.setting]?.belongs || false; // adjust key
+            const isInHOD =
+              groupUserProperties[configPropertiesRoot.HOD.setting]?.belongs ||
+              false;
+            const isInManagement =
+              groupUserProperties[configPropertiesRoot.LINEMANAGER_VI_FI.setting]
+                ?.belongs || false;
+            const isInCEO =
+              groupUserProperties[configPropertiesRoot.CEO.setting]?.belongs ||
+              false;
+            const isInReportAdmin =
+              groupUserProperties[configPropertiesRoot.REPORTADMIN_VI_FI.setting]
+                ?.belongs || false;
 
-            MainApplication.isPureHOD = isInHOD && !isInManagement && !isInCEO && !isInReportAdmin;
+            MainApplication.isPureHOD =
+              isInHOD && !isInManagement && !isInCEO && !isInReportAdmin;
             checkAppDependency();
-          })
+          },
+        );
 
-        $spcontext.isCurrentUserMemberOfGroup(configPropertiesRoot.REPORTADMIN.setting, function (isAdmin) {
-          MainApplication.cachedState.isReportAdmin = isAdmin || false;
-          checkAppDependency();
-        });
+        $spcontext.isCurrentUserMemberOfGroup(
+          configPropertiesRoot.REPORTADMIN_VI_FI.setting,
+          function (isAdmin) {
+            MainApplication.cachedState.isReportAdmin = isAdmin || false;
+            checkAppDependency();
+          },
+        );
       }
 
       function tryRunGroupChecks() {

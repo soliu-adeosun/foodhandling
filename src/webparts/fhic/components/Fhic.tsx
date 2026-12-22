@@ -6,6 +6,8 @@ import {Layout} from "../../../Global/Layout";
 import NewRequest from "./pages/NewRequest";
 import Report from './pages/Report';
 import ViewRequest from './pages/ViewRequest';
+import Dashboard from './pages/Dashboard';
+import ApproveRequest from './pages/ApproveRequest';
 
 require('main');
 
@@ -15,6 +17,8 @@ declare global {
         loadNewRequestComponent: () => void;
         loadReportComponent : () => void;
         loadViewRequestComponent : () => void;
+        loadDashboardComponent: () => void;
+        loadApproveRequestComponent: () => void;
     }
 }
 
@@ -27,9 +31,11 @@ export default class Fhic extends React.Component<IFhicProps> {
           <HashRouter>
               <Routes>
                   <Route path="/" element={<Layout />}>
-                      <Route index element={<NewRequest />} />
+                      <Route index element={<Dashboard />} />
+                      <Route path="newrequest" element={<NewRequest />} />
                       <Route path="report" element={<Report />} />
                       <Route path="viewrequest" element={<ViewRequest />} />
+                      <Route path="approverequest" element={<ApproveRequest />} />
                   </Route>
               </Routes>
           </HashRouter>

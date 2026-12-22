@@ -1,236 +1,400 @@
-var PeoplePicker = new PeoplePickerComponentConstructor();
-function PeoplePickerComponentConstructor () {
-  this.pickerEventDefinitions = null;
-  this.defaultValues = {};
+var MainApplication = new MainStartPoint();
+var customWorkflowEngine;
+var CurrentUserProperties = {};
+
+var configProperties = {
+  restrictedlinks: [],
+};
+
+var configPropertiesRoot = {
+  restrictedlinks: [],
+};
+
+var speedctxRoot;
+var globalDefinitions;
+var rsBAContext;
+var popContext;
+var fhicContext;
+
+var dependencyState = {
+  userLoaded: false,
+  configLoaded: false,
+  groupChecksStarted: false
+};
+
+function MainStartPoint() {
+  this.url = window.location.href;
+  this.notyf = new Notyf({
+    duration: 5000,
+    //dismissible: true,
+    position: {
+      x: 'right', // 'left' or 'right'
+      y: 'top'   // 'top' or 'bottom'
+    },
+    types: [
+      {
+        type: 'black',
+        background: 'black',
+        icon: {
+          className: 'material-icons',
+          tagName: 'i',
+          text: 'info' // optional icon
+        },
+        duration: 3000
+      }
+    ]
+  });
+  this.profilephoto = `/_layouts/15/userphoto.aspx?size=M&accountname=`;
+  this.profilephotoLarge = `/_layouts/15/userphoto.aspx?size=L&accountname=`;
+  this.messageTemplate = {};
+  this.cachedState = {
+    mode: false,
+    pageStateCall: null,
+    reportAdmin: false,
+    isWorkflowActor: false,
+    workflowActors: {},
+    isAdmin: false,
+    isReportAdmin: false,
+    ipaddress: "",
+    departments: [],
+    hods: {},
+    currentUserIsHod: {
+      auth: false,
+      department: ""
+    },
+  };
+  this.staffDetails = {};
+  this.staffList = [];
+
+  this.AuditDetails = {};
+  this.AuditList = [];
+
+  this.configuredTaskMembers = {};
+  this.isUserAnActor = false;
+  this.isPureHOD = false;
+
+
+
+  this.NewRequestComponent = {};
+  this.DashboardComponent = {};
+  this.ApproveRequestComponent = {};
+  this.ViewRequestComponent = {};
+  this.ReportComponent = {};
+
+  this.CurrentPageSubmitFunction = null;
+  this.auditType = [];
+  this.processes = [];
+  // this.procedures = [];
+
+  this.auditNavigationClicks = function (clicklocation) {
+    globalDefinitions.AuditLogManager_SaveLog({
+      Action: `Authorized accessed ${clicklocation}`,
+      Message: `user visited the ${clicklocation} at ${$spcontext.stringnifyDate({ format: "dd/mm/yy", includeTime: true })}`
+    });
+  }
+
 }
 
-PeoplePicker.setDefault = function (pickerId, email) {
-  if (!pickerId || !email) return;
-  PeoplePicker.defaultValues[pickerId] = email;
-};
+function whenLayoutLoaded() {
+  //load view port to enable page to be mobile responsive
+  $("head").append(`<meta name="viewport" content="width=device-width, initial-scale=1">`);
+  //============================================================================================
+  $spcontext.loadSPDependencies(
+    function () {
+      var dependenciesCount = 0;
+      var expectedDepenciesCount = 6;
+      // speedctxRoot = new Speed();
+      globalDefinitions = new GlobalDefinitionsManager();
 
-PeoplePicker.initializePeoplePickers = function (peopleListMap, pickerEvents, attr = "custom-people") {
-  PeoplePicker.pickerEventDefinitions = null;
-  const pickers = document.querySelectorAll(`[${attr}]`);
+      globalDefinitions.callLoader();
 
-  pickers.forEach(picker => {
-    const $picker = $(picker);
-    // Destroy existing Select2 instance
-    if ($picker.data('select2')) {
-      $picker.select2('destroy');
-    }
+      window.globalProp.getClientIP().then((response) => {
+        MainApplication.cachedState.ipaddress = response;
+        checkAppDependency();
+      }).catch((error) => {
+        checkAppDependency();
+      })
 
-    const pickerId = picker.getAttribute(attr);
-    let peopleList;
-    if (Array.isArray(peopleListMap)) {
-      peopleList = peopleListMap;
-    } else {
-      peopleList = peopleListMap?.[pickerId];
-      if (!Array.isArray(peopleList)) return;
-    }
+      $spcontext.currentUserDetails((user) => {
+        // console.log("User loaded");
+        CurrentUserProperties.email = user.get_email();
+        CurrentUserProperties.email = CurrentUserProperties.email.toLowerCase();
+        CurrentUserProperties.login = CurrentUserProperties.email;
+        CurrentUserProperties.title = user.get_title();
 
-    // Remove duplicates based on Email
-    const uniquePeopleList = Array.from(new Map(peopleList.map(item => [item.Email, item])).values());
+        var nameParts = $.trim(CurrentUserProperties.title).split(/\s+/);
+        var initials = "";
+        var shortName = "";
 
-    $picker.empty().append('<option></option>');
+        if (nameParts.length > 0) {
+          initials = nameParts[0].charAt(0).toUpperCase();
 
-    uniquePeopleList.forEach(person => {
-      var str = `<option value="${person.Email}" data-image="${MainApplication.profilephoto}${person.Email}">${person.Title}</option>`;
-      $picker.append(str);
-    });
-
-    const placeholderText = $picker.attr("placeholder") || "Enter a name";
-    const modalParent = $picker.closest('.modal');
-    var options = {
-      placeholder: placeholderText,
-      allowClear: !$picker.prop("multiple"),
-      minimumInputLength: 3,
-      templateResult: formatOption,
-      templateSelection: formatOption,
-      matcher: function (params, data) {
-        if ($.trim(params.term) === '') {
-          return data;
-        }
-        const term = params.term.toLowerCase();
-        if (data.text && data.text.toLowerCase().includes(term)) {
-          return data;
-        }
-        if (data.id && data.id.toLowerCase().includes(term)) {
-          return data;
-        }
-        return null;
-      },
-      ...(modalParent.length && { dropdownParent: modalParent })
-    };
-
-    $picker.select2(options);
-
-    if (typeof pickerEvents !== "undefined") {
-      PeoplePicker.pickerEventDefinitions = pickerEvents;
-      $(picker).on('select2:select', function (e) {
-        var selectedValue = e.params.data.id;
-        var prop = e.target.getAttribute("custom-people");
-        if (typeof PeoplePicker.pickerEventDefinitions[prop] == "function") {
-          PeoplePicker.pickerEventDefinitions[prop](selectedValue);
-        }
-
-        var selectionOrder = e.target.getAttribute("disable-selection-order");
-        selectionOrder = selectionOrder === "true";
-        if ($(e.target).prop("multiple") && selectionOrder) {
-          var element = e.params.data.element;
-          var $element = $(element);
-          if (!$(this).find(`option[value="${$element.val()}"]`).length) {
-            $element.detach();
-            $(this).append($element);
+          if (nameParts.length > 1) {
+            initials += nameParts[1].charAt(0).toUpperCase();
+            shortName = nameParts[0] + " " + nameParts[1].charAt(0).toUpperCase() + ".";
+          } else {
+            shortName = nameParts[0];
           }
-          $(this).trigger('change');
         }
+
+        // store if you want to reuse elsewhere
+        CurrentUserProperties.initials = initials;
+        CurrentUserProperties.shortName = shortName;
+
+        // $(".user-name").text(CurrentUserProperties.shortName);
+        // $("#userinitials").text(initials).attr("title", shortName);
+
+        dependencyState.userLoaded = true;
+        tryRunGroupChecks();
+        checkAppDependency();
       });
-    }
 
-    const defaultVal = PeoplePicker.defaultValues?.[pickerId];
-    if (defaultVal) {
-      let selectid = picker.getAttribute("id");
-      let selectionOrder = picker.getAttribute("disable-selection-order");
-      selectionOrder = selectionOrder === "true";
-      if ($picker.prop("multiple") && selectionOrder) {
-        defaultVal.forEach(function (item) {
-          var option = $('select#' + selectid + ' option[value="' + item + '"]');
-          option.detach();
-          $('select#' + selectid).append(option);
-        });
-        $picker.val(defaultVal).trigger('change');
-      } else {
-        $picker.val(defaultVal).trigger("change");
-      }
-    }
+      $spcontext.getItem("Configuration", $spcontext.camlBuilder(), function (configObjects) {
+        var listEnumerator = configObjects.getEnumerator();
+        while (listEnumerator.moveNext()) {
+          var settingType = listEnumerator.get_current().get_item("SettingType");
+          var configObj = {};
+          configObj.title = listEnumerator.get_current().get_item("Title");
+          configObj.setting = listEnumerator.get_current().get_item("Setting");
+          if (settingType == "Restricted") {
+            configPropertiesRoot.restrictedlinks.push(configObj);
+          } else {
+            configPropertiesRoot[configObj.title] = configObj;
+          }
+        }
 
-    function formatOption(option) {
-      if (!option.id) return option.text;
-      var imageUrl = $(option.element).data('image');
-      return $(`<span><img src="${imageUrl}" class="custom-picker-li-image"> ${option.text}</span>`);
-    }
-  });
-};
+        rsBAContext = new Speed(configPropertiesRoot.POPCONTEXT.setting);
+        popContext = new Speed(configPropertiesRoot.REALPOPCONTEXT.setting);
 
-PeoplePicker.getValue = function (customAttr = "custom-people") {
-  const pickers = document.querySelectorAll(`[${customAttr}]`);
-  let results = {};
+        speedctxRoot = new Speed(configPropertiesRoot.AUDITMANAGEMENTURL.setting);
+        fhicContext = new Speed(configPropertiesRoot.FHICURL.setting);
 
-  pickers.forEach(picker => {
-      const pickerId = picker.getAttribute(customAttr);
-      const valueType = picker.getAttribute("control-value-type");
-      const $picker = $(picker);
-      const selected = $picker.val();
+        // testContext = new Speed("/sites");
+        fhicContext.errorHandler = globalDefinitions.errorHandler;
 
+        dependencyState.configLoaded = true;
+        tryRunGroupChecks();
 
-      if ($picker.prop("multiple")) {
-          if (!Array.isArray(selected)) return;
-          for(var x = 0; x < selected.length; x++){
-            if (!selected[x]) continue;
-            if (valueType === "people") {
-              results[pickerId] = results[pickerId] || [];
-              results[pickerId].push(SP.FieldUserValue.fromUser(selected[x]));
+        fhicContext.getItem("Configuration", fhicContext.camlBuilder(), function (configObjects) {
+          var listEnumerator = configObjects.getEnumerator();
+          while (listEnumerator.moveNext()) {
+            var settingType = listEnumerator.get_current().get_item("SettingType");
+            var configObj = {};
+            configObj.title = listEnumerator.get_current().get_item("Title");
+            configObj.setting = listEnumerator.get_current().get_item("Setting");
+            if (settingType == "Restricted") {
+              configProperties.restrictedlinks.push(configObj);
             } else {
-              results[pickerId] = results[pickerId] || [];
-              results[pickerId].push(selected[x]);
+              configProperties[configObj.title] = configObj;
             }
           }
-      } else {
-        results[pickerId] = (valueType === "people") ? SP.FieldUserValue.fromUser(selected) : selected;
-      }
-  });
 
-  return results;
-};
+          globalDefinitions.stageDefinitions.workflowcode = configProperties.WORKFLOWCODE.setting;
+          globalDefinitions.stageDefinitions.workflow = configProperties.WORKFLOWNAME.setting;
 
-PeoplePicker.getConfiguredValue = function (customAttr = "custom-people") {
-  const pickers = document.querySelectorAll(`[${customAttr}]`);
-  let results = {};
+          $("#auditmanagementversion").text(configProperties.NCVERSION.setting);
+          $("#versioneffectivedate").text(configProperties.VERSIONEFFECTIVEDATE.setting);
+          $("#auditmanagementversionMobile").text(configProperties.NCVERSION.setting);
+          $("#versioneffectivedateMobile").text(configProperties.VERSIONEFFECTIVEDATE.setting);
 
-  pickers.forEach(picker => {
-      const pickerId = picker.getAttribute(customAttr);
-      const $picker = $(picker);
-      const selected = $picker.val();
+          checkAppDependency();
+        });
 
-      if ($picker.prop("multiple")) {
-          if (!Array.isArray(selected)) return;
+        // runGroupChecks();
 
-          for(var x = 0; x < selected.length; x++){
-            results[pickerId] = results[pickerId] || [];
-            results[pickerId].push(selected[x]);
+
+        // var basicQuery = [
+        //   {
+        //     ascending: "TRUE",  //ascending or descending
+        //     orderby: "Title", //Column Name to order by
+        //   }
+        // ];
+
+        var employeeInfoColumns = [
+          "ID",
+          "Title",
+          "EMAIL_x0020_ADDRESS",
+          "DESIGNATION",
+          "SUPERVISOR",
+          "PERSONAL_x0020_NUMBER",
+          "DEPARTMENT",
+          "EID",
+          "D_x002e_O_x002e_E_x0020__x002f__",
+          "Job_x0020_Role",
+          "Active",
+          "HOD",
+          "HOD_x0020_EMAIL"
+        ];
+
+        rsBAContext.getListToItems(
+          "Staff List",
+          [{
+            orderby: "ID",
+            ascending: "FALSE"
+          },
+          {
+            operator: 'Eq',
+            field: 'Active',
+            type: 'Text',
+            val: "Yes"
           }
-      } else {
-        results[pickerId] = selected;
-      }
-  });
+          ],
+          {
+            ignoreThreshold: false,
+            data: employeeInfoColumns,
+            merge: false,
+          },
+          false,
+          function (item) {
+            // Transform item to use new field names
+            const transformedItem = {
+              ID: item.ID || '',
+              Title: item.Title || '',
+              Email: item.EMAIL_x0020_ADDRESS || '',
+              Designation: item.DESIGNATION || '',
+              Supervisor: item.SUPERVISOR || '',
+              PersonalNumber: item.PERSONAL_x0020_NUMBER || '',
+              Department: item.DEPARTMENT || '',
+              EmployeeId: item.EID || '',
+              DateOfEmployment: item.D_x002e_O_x002e_E_x0020__x002f__ || '',
+              JobRole: item.Job_x0020_Role || '',
+              Active: item.Active || '',
+              Hod: item.HOD || '',
+              HodEmail: item.HOD_x0020_EMAIL || ''
+            };
 
-  return results;
-};
+            if (transformedItem.Email !== "") {
+              if (typeof MainApplication.staffDetails[transformedItem.Email.toLowerCase()] === "undefined") {
+                MainApplication.staffDetails[transformedItem.Email.toLowerCase()] = transformedItem;
+                MainApplication.staffList.push(transformedItem);
+              }
+            }
 
-PeoplePicker.getTitle = function (customAttr = "custom-people") {
-  const pickers = document.querySelectorAll(`[${customAttr}]`);
-  let results = {};
+            return transformedItem;
+          },
+          function (items) {
+            MainApplication.staffList = items;
+            checkAppDependency();
+          }
+        );
 
-  pickers.forEach(picker => {
-    const pickerId = picker.getAttribute(customAttr);
-    const $picker = $(picker);
-    const selected = $picker.val();
-
-    if ($picker.prop("multiple")) {
-      if (!Array.isArray(selected)) return;
-
-      results[pickerId] = selected.map(val => {
-        const option = $picker.find(`option[value="${val}"]`);
-        return option.text();
       });
-    } else {
-      const option = $picker.find(`option[value="${selected}"]`);
-      results[pickerId] = option.text();
+
+
+
+      function checkAppDependency() {
+        dependenciesCount++;
+        if (dependenciesCount === expectedDepenciesCount) {
+
+          console.log("Dependency count: ", dependenciesCount);
+          console.log("Expected Dependencies: ", expectedDepenciesCount);
+          globalDefinitions.AuditLogManager_SaveLog({
+            Action: `Logged into/Opened Food Safety application`,
+            Message: `user logged in to application at ${$spcontext.stringnifyDate({ format: "dd/mm/yy", includeTime: true })}`
+          });
+
+          const userEmail = CurrentUserProperties.email?.toLowerCase();
+          const pp = MainApplication.profilephoto + userEmail;
+
+          if (userEmail) {
+            // $(".user-name").text(CurrentUserProperties.shortName || "");
+            $("#currentusername").text(CurrentUserProperties.shortName || "");
+            // $(".av").text(CurrentUserProperties.shortName || "");
+            $(".user-role").text(MainApplication.staffDetails[userEmail].Department || "");
+            $(".user-avatar").attr("src", pp || `https://placehold.co/120x120/8B5CF6/FFFFFF?text=${CurrentUserProperties.initials}`);
+            // $(".top-avatar-img").attr("src", pp || `https://placehold.co/120x120/8B5CF6/FFFFFF?text=${CurrentUserProperties.initials}`);
+          }
+
+          if (MainApplication.isUserAnActor) {
+            $("#adminView").show();
+            // $(".reviewNav").show();
+            // $(".newNCNav").show();
+            // $(".newNCNavMobile").show();
+          }
+
+          $spcontext.errorHandler = globalDefinitions.errorHandler;
+          MainApplication.cachedState.mode = true;
+          MainApplication.cachedState.pageStateCall();
+        }
+      }
+
+      function runGroupChecks() {
+        if (!CurrentUserProperties.email) return;
+
+        $spcontext.isUserMemberOfGroup(
+          [
+            configPropertiesRoot.LINEMANAGER_VI_FI.setting,
+            configPropertiesRoot.CEO.setting,
+            configPropertiesRoot.REPORTADMIN_VI_FI.setting,
+            configPropertiesRoot.HOD.setting,
+          ],
+          { email: CurrentUserProperties.email, groupEmails: true },
+          function (isUserMember, groupUserProperties) {
+            MainApplication.isUserAnActor = isUserMember || false;
+            MainApplication.configuredTaskMembers = groupUserProperties || {};
+
+            const isInHOD =
+              groupUserProperties[configPropertiesRoot.HOD.setting]?.belongs ||
+              false;
+            const isInManagement =
+              groupUserProperties[configPropertiesRoot.LINEMANAGER_VI_FI.setting]
+                ?.belongs || false;
+            const isInCEO =
+              groupUserProperties[configPropertiesRoot.CEO.setting]?.belongs ||
+              false;
+            const isInReportAdmin =
+              groupUserProperties[configPropertiesRoot.REPORTADMIN_VI_FI.setting]
+                ?.belongs || false;
+
+            MainApplication.isPureHOD =
+              isInHOD && !isInManagement && !isInCEO && !isInReportAdmin;
+            checkAppDependency();
+          },
+        );
+
+        $spcontext.isCurrentUserMemberOfGroup(
+          configPropertiesRoot.REPORTADMIN_VI_FI.setting,
+          function (isAdmin) {
+            MainApplication.cachedState.isReportAdmin = isAdmin || false;
+            checkAppDependency();
+          },
+        );
+      }
+
+      function tryRunGroupChecks() {
+        console.log("Trying to run group checks...");
+        if (
+          dependencyState.userLoaded &&
+          dependencyState.configLoaded &&
+          !dependencyState.groupChecksStarted
+        ) {
+          dependencyState.groupChecksStarted = true;
+          runGroupChecks();
+        }
+      }
     }
-  });
+  );
+}
 
-  return results;
+
+
+MainApplication.reportSyncSearch = function (keyquery, data) {
+  if (!keyquery || keyquery.trim().length < 3) {
+    return data;
+  }
+
+  keyquery = keyquery.trim().toLowerCase();
+
+  return data.filter(item =>
+    item.EmployeeName?.toLowerCase().includes(keyquery) ||
+    item.WorkflowRequestID?.toLowerCase().includes(keyquery) ||
+    item.Title?.toLowerCase().includes(keyquery) ||
+    item.EmployeeDivision?.toLowerCase().includes(keyquery) ||
+    item.EmployeeEmail?.toLowerCase().includes(keyquery) ||
+    item.Approval_Status?.toLowerCase().includes(keyquery) ||
+    item.Current_Approver?.toLowerCase().includes(keyquery) ||
+    item.RDC_Status?.toLowerCase().includes(keyquery)
+  );
 };
 
-// PeoplePicker.disablePicker = function (pickerId) {
-//   const $picker = $(`[custom-people="${pickerId}"]`);
-//   if (!$picker.length) return;
-
-//   $($picker).prop('disabled', true);
-// };
-
-PeoplePicker.disablePicker = function (pickerId) {
-  const $picker = $(`[custom-people="${pickerId}"]`);
-  if (!$picker.length) return;
-
-  // Disable the underlying select element
-  $picker.prop('disabled', true);
-  // Notify Select2 to disable the UI
-  $picker.select2('enable', false);
-};
-
-PeoplePicker.reset = function (pickerId) {
-  const $picker = $(`[custom-people="${pickerId}"]`);
-  if (!$picker.length) return;
-
-  const isMultiple = $picker.prop("multiple");
-  $picker.val(isMultiple ? [] : null).trigger("change");
-
-  $picker.find('option').filter(function () {
-    return !this.value; // catches "" or undefined
-  }).remove();
-};
-
-PeoplePicker.resetAll = function (attr = "custom-people") {
-  const pickers = document.querySelectorAll(`[${attr}]`);
-  pickers.forEach(picker => {
-    const $picker = $(picker);
-    const isMultiple = $picker.prop("multiple");
-    $picker.val(isMultiple ? [] : null).trigger("change");
-
-    $picker.find('option').filter(function () {
-      return !this.value;
-    }).remove();
-  });
-};
+whenLayoutLoaded();

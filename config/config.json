@@ -71,7 +71,8 @@
       "path": "src/codebase/general/global/main.js",
       "globalName": "main",
       "globalDependencies": [
-        "speedpoint_core","notyf"
+        "speedpoint_core",
+        "notyf"
       ]
     },
     "global": {
@@ -180,6 +181,15 @@
     "customer": {
       "path": "src/codebase/rdc/customer.js",
       "globalName": "customer",
+      "globalDependencies": [
+        "global",
+        "speedpoint_core",
+        "main"
+      ]
+    },
+    "dashboard": {
+      "path": "src/codebase/rdc/dashboard.js",
+      "globalName": "dashboard",
       "globalDependencies": [
         "global",
         "speedpoint_core",
